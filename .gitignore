@@ -1,0 +1,11 @@
+*.txt
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+debug.log
+
+# Generated working files. Keep the assets used by the website.
+/ian_out/
+/ian_full_storm_1min/cache/
+/ian_full_storm_1min/frames/
+/ian_full_storm_1min/ian_assets.zip

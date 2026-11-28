@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hurricane Ian satellite timeline</title>
+  <link rel="stylesheet" href="ian-animation.css">
+</head>
+<body>
+<main>
+<header class="ian-page-header">
+  <h1>Tracking Hurricane Ian</h1>
+  <p>24 Hours Before Landfall · September 27–28, 2022</p>
+</header>
+<section class="ian-overview" aria-labelledby="ian-overview-title">
+  <h2 id="ian-overview-title">Project Overview</h2>
+  <p>How did Hurricane Ian’s cloud patterns change as it approached southwest Florida? Explore GOES-16 infrared satellite imagery minute by minute over a consistent geographic region. Lower infrared brightness temperatures generally indicate higher cloud tops. Select an area on the map to see how its cold-cloud coverage changed before landfall.</p>
+</section>
+<section id="ian-anim" data-asset-dir="ian_full_storm_1min/assets/" data-view-south="16.5" data-view-west="-90" class="ian-anim" tabindex="0" aria-label="Hurricane Ian 1-minute infrared satellite animation">
+  <div class="ian-map-panel">
+    <h2>Explore the Satellite Images</h2>
+    <p class="ian-panel-intro">Move the slider or press Play to follow Hurricane Ian minute by minute during the 24 hours before landfall. The color scale shows infrared brightness temperature. Lower temperatures generally indicate higher cloud tops.</p>
+    <div class="ian-stage">
+      <canvas class="ian-canvas"></canvas>
+      <svg class="ian-region-overlay" aria-hidden="true" hidden></svg>
+      <div class="ian-loading">Loading satellite loop…</div>
+
+      <div class="ian-hud">
+        <div class="ian-tminus"></div>
+        <div class="ian-time-utc"></div>
+        <div class="ian-time-local"></div>
+      </div>
+
+      <div class="ian-zoom-btns">
+        <button class="ian-zoom-in" title="Zoom in">+</button>
+        <button class="ian-zoom-out" title="Zoom out">−</button>
+        <button class="ian-zoom-eye" title="Zoom to the storm-center marker">◎</button>
+        <button class="ian-zoom-reset" title="Show whole region">⤢</button>
+      </div>
+
+      <div class="ian-readout"></div>
+      <div class="ian-source"></div>
+    </div>
+
+    <div class="ian-controls">
+      <button type="button" class="ian-select-region" aria-pressed="false">Select area</button>
+      <button class="ian-play" aria-pressed="false">▶ Play</button>
+      <input class="ian-slider" type="range" aria-label="Time" />
+      <select class="ian-speed" aria-label="Playback speed">
+        <option value="0.5">15 min / s</option>
+        <option value="1" selected>30 min / s</option>
+        <option value="2">60 min / s</option>
+        <option value="4">120 min / s</option>
+      </select>
+    </div>
+
+    <p class="ian-region-status" role="status" hidden></p>
+    <svg class="ian-legend"></svg>
+  </div>
+  <section class="ian-cloud-chart" aria-labelledby="ian-cloud-title">
+    <h2 id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h2>
+    <p class="ian-panel-intro">Use Select area on the map to compare cold-cloud coverage within that region. Click the chart to jump to a satellite image.</p>
+    <p class="ian-chart-region" aria-live="polite"></p>
+    <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
+    <svg class="ian-chart" viewBox="0 0 760 340" role="img" aria-label="Cold cloud area by hours before landfall"></svg>
+    <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
+  </section>
+</section>
+
+<!-- ===== Scripts (skip the d3 line if index.html already loads D3 v7) ===== -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="ian-animation.js"></script>
+</main>
+</body>
+</html>
