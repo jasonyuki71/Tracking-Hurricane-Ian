@@ -9,8 +9,8 @@ import numpy as np
 
 def build_regional_areas(output_dir):
     assets = output_dir / "assets"
-    cache = output_dir / "cache"
     meta = json.loads((assets / "ian_frames.json").read_text(encoding="utf-8"))
+    cache = output_dir / "cache" / meta.get("cache_grid", "")
     bounds = meta["bounds"]
     width, height = meta["width"], meta["height"]
     tile_degrees = 0.5
