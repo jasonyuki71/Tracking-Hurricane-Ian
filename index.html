@@ -94,7 +94,8 @@
           hours before landfall. The color scale shows infrared brightness temperature. Lower temperatures generally
           indicate higher cloud tops.</p>
         <div class="ian-stage">
-          <canvas class="ian-canvas"></canvas>
+          <canvas class="ian-canvas" role="img" aria-label="Infrared satellite map of Hurricane Ian"
+            aria-describedby="ian-map-guide"></canvas>
           <svg class="ian-region-overlay" aria-hidden="true" hidden></svg>
           <div class="ian-loading">Loading satellite loop…</div>
 
@@ -129,11 +130,20 @@
 
         <p class="ian-region-status" role="status" hidden></p>
         <svg class="ian-legend"></svg>
+        <div class="ian-threshold-guide" id="ian-map-guide">
+          <h3>Reading the Satellite Map</h3>
+          <p><strong>Map symbols: </strong> The dashed white line shows Ian’s track; the white crosshair marks
+            the estimated storm center; the red dot marks the Florida landfall location.</p>
+          <p><strong>Imagery label: </strong> The percentage shows how much of the current view uses one-minute
+            imagery focused on the storm. The rest uses five-minute imagery from the broader continental U.S. scan (CONUS).</p>
+          <p><strong>Playback speed: </strong> There are four playback speeds available, each corresponding to a different rate of time progression.</p>
+        </div>
       </div>
       <section class="ian-cloud-chart" aria-labelledby="ian-cloud-title">
         <h2 id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h2>
-        <p class="ian-panel-intro">Use Select area on the map to compare cold-cloud coverage within that region. Click
-          the chart to jump to a satellite image.</p>
+        <p class="ian-panel-intro">Choose <strong>Select area</strong> and drag a rectangle on the map to chart
+          cold-cloud coverage inside it. The coordinates above the chart show the area being measured.
+          Click the chart to jump to the corresponding satellite image.</p>
         <p class="ian-chart-region" aria-live="polite"></p>
         <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
         <svg class="ian-chart" viewBox="0 0 760 680" role="img"
@@ -145,12 +155,10 @@
             Lower brightness temperatures generally indicate higher
             cloud tops and may suggest stronger convection.
           </p>
-          <p><strong>−53°C:</strong> The coldest cloud tops.</p>
-          <p><strong>−43°C:</strong> A broader area of cold clouds.</p>
-          <p><strong>−33°C:</strong> The broadest cold-cloud coverage
-            among the three thresholds.</p>
+          <p><strong>−53°C (220 K):</strong> The coldest cloud tops.</p>
+          <p><strong>−43°C (230 K):</strong> A broader area of cold clouds.</p>
+          <p><strong>−33°C (240 K):</strong> The broadest cold-cloud coverage among the three thresholds.</p>
         </div>
-
 
       </section>
     </section>
@@ -202,7 +210,8 @@
             tiles. Cold-cloud coverage is calculated by summing
             pixel areas below −53.15°C, −43.15°C, and −33.15°C,
             with adjustments for latitude. Temperature labels
-            are rounded to the nearest degree for readability.
+            are rounded to the nearest degree for readability. Where a selected region cuts through a tile,
+            the calculation weights that tile by the fraction inside the selection.
           </p>
         </div>
       </div>
