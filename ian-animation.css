@@ -1,7 +1,19 @@
 /* ian-animation.css — add to style.css or link separately */
-.ian-anim { max-width: 980px; margin: 2rem auto; outline: none; }
-.ian-anim h2 { margin-bottom: 0.25rem; }
-.ian-sub { margin-top: 0; color: #555; font-size: 0.92rem; }
+.ian-anim {
+  max-width: 980px;
+  margin: 2rem auto;
+  outline: none;
+}
+
+.ian-anim h2 {
+  margin-bottom: 0.25rem;
+}
+
+.ian-sub {
+  margin-top: 0;
+  color: #555;
+  font-size: 0.92rem;
+}
 
 .ian-stage {
   position: relative;
@@ -9,64 +21,175 @@
   background: #141418;
   border-radius: 8px;
   overflow: hidden;
-  touch-action: none;           /* let d3.zoom handle pinch/drag on touch */
+  touch-action: none;
+  /* let d3.zoom handle pinch/drag on touch */
 }
-.ian-canvas { display: block; cursor: grab; }
-.ian-canvas:active { cursor: grabbing; }
+
+.ian-canvas {
+  display: block;
+  cursor: grab;
+}
+
+.ian-canvas:active {
+  cursor: grabbing;
+}
 
 .ian-loading {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  color: #ccc; font-size: 0.95rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ccc;
+  font-size: 0.95rem;
 }
 
 .ian-hud {
-  position: absolute; top: 10px; left: 12px;
-  padding: 6px 10px; border-radius: 6px;
-  background: rgba(0, 0, 0, 0.55); color: #fff;
-  font-variant-numeric: tabular-nums; pointer-events: none;
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
-.ian-tminus { font-size: 1.15rem; font-weight: 700; }
-.ian-time-utc, .ian-time-local { font-size: 0.8rem; opacity: 0.85; }
+
+.ian-tminus {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ian-time-utc,
+.ian-time-local {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
 
 .ian-zoom-btns {
-  position: absolute; top: 10px; right: 10px;
-  display: flex; flex-direction: column; gap: 4px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-.ian-zoom-btns button {
-  width: 32px; height: 32px; border: 0; border-radius: 6px;
-  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.05rem; cursor: pointer;
-}
-.ian-zoom-btns button:hover { background: rgba(0, 0, 0, 0.8); }
 
-.ian-readout, .ian-source {
-  position: absolute; bottom: 8px; padding: 3px 8px; border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55); color: #ddd; font-size: 0.75rem;
-  font-variant-numeric: tabular-nums; pointer-events: none;
+.ian-zoom-btns button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.05rem;
+  cursor: pointer;
 }
-.ian-readout { left: 10px; }
-.ian-readout:empty { display: none; }
-.ian-source { right: 10px; }
+
+.ian-zoom-btns button:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.ian-readout,
+.ian-source {
+  position: absolute;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ddd;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ian-readout {
+  left: 10px;
+}
+
+.ian-readout:empty {
+  display: none;
+}
+
+.ian-source {
+  right: 10px;
+}
 
 .ian-controls {
-  display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
 }
+
 .ian-play {
-  min-width: 92px; padding: 6px 10px; border-radius: 6px;
-  border: 1px solid #bbb; background: #fff; cursor: pointer;
+  min-width: 92px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  cursor: pointer;
 }
-.ian-slider { flex: 1; }
-.ian-speed { padding: 5px; border-radius: 6px; }
 
-.ian-legend { width: 100%; max-width: 420px; display: block; margin-top: 8px; }
-.ian-legend-title { font-size: 9px; fill: #444; }
-.ian-legend .tick text { font-size: 9px; }
-.ian-legend .thr { stroke: #000; stroke-width: 1; }
+.ian-slider {
+  flex: 1;
+}
 
-.ian-region-overlay { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-.ian-region-overlay[hidden] { display: none; }
-.ian-region-overlay .selection { fill: #fff; fill-opacity: .18; stroke: #fff; stroke-width: 2px; }
-.ian-region-status { margin: .5rem 0; color: #46576a; font: .88rem system-ui, sans-serif; }
-.ian-select-region[aria-pressed="true"] { background: #164c86; color: #fff; }
+.ian-speed {
+  padding: 5px;
+  border-radius: 6px;
+}
+
+.ian-legend {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin-top: 8px;
+}
+
+.ian-legend-title {
+  font-size: 9px;
+  fill: #444;
+}
+
+.ian-legend .tick text {
+  font-size: 9px;
+}
+
+.ian-legend .thr {
+  stroke: #000;
+  stroke-width: 1;
+}
+
+.ian-region-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.ian-region-overlay[hidden] {
+  display: none;
+}
+
+.ian-region-overlay .selection {
+  fill: #fff;
+  fill-opacity: .18;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.ian-region-status {
+  margin: .5rem 0;
+  color: #46576a;
+  font: .88rem system-ui, sans-serif;
+}
+
+.ian-select-region[aria-pressed="true"] {
+  background: #164c86;
+  color: #fff;
+}
 
 .ian-anim {
   display: grid;
@@ -75,40 +198,97 @@
   gap: clamp(1rem, 3vw, 2rem);
   max-width: 1400px;
 }
-.ian-map-panel { min-width: 0; }
-.ian-cloud-chart { min-width: 0; color: #172738; }
-.ian-map-panel h2, .ian-cloud-chart h2 { margin-top: 0; color: #172738; }
-.ian-panel-intro { margin: .5rem 0 1rem; color: #37475a; line-height: 1.5; }
+
+.ian-map-panel {
+  min-width: 0;
+}
+
+.ian-cloud-chart {
+  min-width: 0;
+  color: #172738;
+}
+
+.ian-map-panel h2,
+.ian-cloud-chart h2 {
+  margin-top: 0;
+  color: #172738;
+}
+
+.ian-panel-intro {
+  margin: .5rem 0 1rem;
+  color: #37475a;
+  line-height: 1.5;
+}
+
 @media (max-width: 800px) {
-  .ian-anim { grid-template-columns: minmax(0, 1fr); }
+  .ian-anim {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-.ian-chart { display: block; width: 100%; height: auto; font: 13px system-ui, sans-serif; }
-.ian-chart-grid { color: #dce4eb; }
-.ian-chart-grid .domain { display: none; }
-.ian-chart-hit { cursor: crosshair; }
-.ian-chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 0; list-style: none; }
+
+.ian-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 13px system-ui, sans-serif;
+}
+
+.ian-chart-grid {
+  color: #dce4eb;
+}
+
+.ian-chart-grid .domain {
+  display: none;
+}
+
+.ian-chart-hit {
+  cursor: crosshair;
+}
+
+.ian-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
 .ian-chart-legend li::before {
-  content: ""; display: inline-block; width: 1em; margin-right: .45em;
-  border-top: 3px solid var(--series-color); vertical-align: middle;
+  content: "";
+  display: inline-block;
+  width: 1em;
+  margin-right: .45em;
+  border-top: 3px solid var(--series-color);
+  vertical-align: middle;
 }
-.ian-page-header, .ian-overview {
+
+.ian-page-header,
+.ian-overview {
   box-sizing: border-box;
   max-width: 1400px;
   margin-inline: auto;
   color: #172738;
   font-family: system-ui, sans-serif;
 }
+
 .ian-page-header {
   padding: 1rem 0 2rem;
   margin-bottom: 1.75rem;
   border-bottom: 1px solid #d6dfe9;
 }
+
 .ian-page-header h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.12;
 }
-.ian-page-header p { margin: 1rem 0 0; color: #52647b; font-size: 1.1rem; }
+
+.ian-page-header p {
+  margin: 1rem 0 0;
+  color: #52647b;
+  font-size: 1.1rem;
+}
+
 .ian-overview {
   padding: clamp(1rem, 3vw, 1.75rem);
   border: 1px solid #dce4ed;
@@ -116,5 +296,348 @@
   background: #fff;
   box-shadow: 0 4px 12px rgba(23, 39, 56, .05);
 }
-.ian-overview h2 { margin: 0 0 1rem; }
-.ian-overview p { margin: 0; line-height: 1.65; }
+
+.ian-overview h2 {
+  margin: 0 0 1rem;
+}
+
+.ian-overview p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* Visual Design Improvements */
+
+body {
+  background: #f3f6fa;
+  color: #172738;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.ian-anim {
+  font-family: system-ui, -apple-system, sans-serif;
+  gap: 24px;
+}
+
+.ian-map-panel,
+.ian-cloud-chart {
+  box-sizing: border-box;
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid #dce4ed;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(23, 39, 56, 0.05);
+}
+
+.ian-map-panel h2,
+.ian-cloud-chart h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ian-panel-intro {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #52647b;
+}
+
+.ian-stage {
+  border-radius: 12px;
+}
+
+/* Control Styling */
+
+.ian-controls {
+  background: #f8fafc;
+  padding: 12px;
+  border: 1px solid #dce4ed;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.ian-play,
+.ian-select-region {
+  background: #304d8c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ian-play:hover,
+.ian-select-region:hover {
+  background: #1e3568;
+}
+
+.ian-select-region[aria-pressed="true"] {
+  background: #0d9488;
+  color: white;
+}
+
+.ian-slider {
+  accent-color: #304d8c;
+  min-width: 80px;
+  cursor: pointer;
+}
+
+.ian-speed {
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ian-legend {
+  max-width: 100%;
+  margin-top: 16px;
+}
+
+/* Background Story */
+
+.ian-background {
+  margin-top: 24px;
+  border-left: 4px solid #304d8c;
+}
+
+.ian-background p + p {
+  margin-top: 12px;
+}
+
+/* Threshold Guide and Key Findings */
+
+.ian-threshold-guide,
+.ian-findings {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.ian-threshold-guide {
+  background: #eef3fc;
+  border-left: 4px solid #304d8c;
+}
+
+.ian-findings {
+  background: #f8fafc;
+  border: 1px solid #dce4ed;
+}
+
+.ian-threshold-guide h3,
+.ian-findings h3 {
+  margin: 0 0 12px;
+  color: #304d8c;
+  font-size: 1.1rem;
+}
+
+.ian-threshold-guide p,
+.ian-findings p {
+  margin: 8px 0;
+}
+
+.ian-findings-note {
+  color: #64748b;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+/* Balance the Visualization Layout */
+
+.ian-anim {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (max-width: 800px) {
+  .ian-anim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ian-chart text {
+  font-size: 18px;
+}
+
+.ian-chart .tick text {
+  font-size: 16px;
+}
+.ian-findings {
+  max-width: 1400px;
+  margin: 2rem auto;
+  padding: 24px;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #dce4ed;
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ian-findings h3,
+.ian-findings-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.ian-findings > p:not(.ian-findings-note) {
+  background: #f4f6fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 0;
+  line-height: 1.65;
+}
+
+.ian-findings strong {
+  display: block;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 800px) {
+  .ian-findings {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ian-anim {
+  align-items: stretch;
+}
+
+.ian-map-panel,
+.ian-cloud-chart {
+  align-self: stretch;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.ian-exploration {
+  margin: 24px 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #dce3ed;
+  border-radius: 14px;
+}
+
+.ian-exploration h2 {
+  margin: 0 0 10px;
+}
+
+.ian-exploration-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ian-exploration-steps > div {
+  background: #edf2fa;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.ian-exploration-steps h3 {
+  color: #304e89;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.ian-exploration-steps p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .ian-exploration-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ian-methodology {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #dce4ee;
+  border-radius: 14px;
+}
+
+.ian-methodology h2 {
+  margin: 0 0 16px;
+}
+
+.ian-methodology-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.ian-methodology-grid h3 {
+  color: #304e89;
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.ian-methodology-grid p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.ian-limitations {
+  margin: 20px 0 0;
+  padding: 14px;
+  background: #f1f4f8;
+  border-radius: 8px;
+  line-height: 1.7;
+  color: #52647c;
+}
+
+@media (max-width: 700px) {
+  .ian-methodology-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ian-methodology a {
+  color: #304e89;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.ian-methodology a:hover {
+  color: #173365;
+}
+
+.ian-conclusion {
+  margin-top: 28px;
+  padding: 24px;
+  background: #eaf0f9;
+  border-left: 4px solid #304e89;
+  border-radius: 12px;
+}
+
+.ian-conclusion h2 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #304e89;
+}
+
+.ian-conclusion p {
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.ian-conclusion p:last-child {
+  margin-bottom: 0;
+}

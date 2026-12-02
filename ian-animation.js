@@ -30,7 +30,7 @@
   const viewHeight = H * (B.latMax - viewSouth) / (B.latMax - B.latMin);
   const fullRegion = [viewWest, viewSouth, B.lonMax, B.latMax];
   let chartRegion = fullRegion;
-  let updateChartRegion = () => {};
+  let updateChartRegion = () => { };
   function setChartRegion(bounds) {
     chartRegion = bounds;
     updateChartRegion(bounds);
@@ -254,7 +254,7 @@
     if (on) {
       if (curIndex >= N - 1) { video.currentTime = 0.5 / fps; }
       video.playbackRate = +speedSel.value;
-      video.play().then(tick).catch(() => {});
+      video.play().then(tick).catch(() => { });
     } else {
       video.pause();
     }
@@ -278,8 +278,8 @@
     if (e.target.closest('button, select, input')) return;
     const step = e.shiftKey ? 60 : 1;               // Shift = 1 hour
     if (e.key === 'ArrowRight') { video.pause(); seekTo(curIndex + step); e.preventDefault(); }
-    if (e.key === 'ArrowLeft')  { video.pause(); seekTo(curIndex - step); e.preventDefault(); }
-    if (e.key === ' ')          { setPlaying(video.paused); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { video.pause(); seekTo(curIndex - step); e.preventDefault(); }
+    if (e.key === ' ') { setPlaying(video.paused); e.preventDefault(); }
   });
 
   document.addEventListener('ian:seek-hours', (e) => {
@@ -315,7 +315,7 @@
     const lon = B.lonMin + (ix / W) * (B.lonMax - B.lonMin);
     const lat = B.latMax - (iy / H) * (B.latMax - B.latMin);
     readout.textContent = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ` +
-                          `${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+      `${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
   }).on('pointerleave', () => { readout.textContent = ''; });
 
   // ---------- Color legend ----------
@@ -365,23 +365,22 @@
     }
 
     const svg = d3.select(chart);
-    const left = 80, right = 736, top = 32, bottom = 284;
-    const x = d3.scaleLinear()
-      .domain(d3.extent(frames, ({ h }) => h).reverse()).range([left, right]);
+    const left = 80, right = 736, top = 32, bottom = 624;
+    const x = d3.scaleLinear().domain(d3.extent(frames, ({ h }) => h).reverse()).range([left, right]);
     const y = d3.scaleLinear().range([bottom, top]);
     const grid = svg.append('g').attr('class', 'ian-chart-grid').attr('transform', `translate(${left},0)`);
     const yAxis = svg.append('g').attr('transform', `translate(${left},0)`);
     svg.append('g').attr('transform', `translate(0,${bottom})`).call(d3.axisBottom(x).ticks(12));
-    svg.append('text').attr('x', (left + right) / 2).attr('y', 324)
+    svg.append('text').attr('x', (left + right) / 2).attr('y', bottom + 55)
       .attr('text-anchor', 'middle').text('Hours before landfall');
-    svg.append('text').attr('transform', 'translate(23,158) rotate(-90)')
+    svg.append('text').attr('transform', `translate(23,${(top + bottom) / 2}) rotate(-90)`)
       .attr('text-anchor', 'middle').text('Cold cloud area (km²)');
     const series = thresholds.map((kelvin, index) => {
       const stroke = color(kelvin);
       const line = d3.line().defined(({ areas }) => Number.isFinite(areas[index]))
         .x(({ hours }) => x(hours)).y(({ areas }) => y(areas[index]));
       const path = svg.append('path')
-        .attr('fill', 'none').attr('stroke', stroke).attr('stroke-width', 2.5);
+        .attr('fill', 'none').attr('stroke', stroke).attr('stroke-width', 4);
       const label = document.createElement('li');
       label.style.setProperty('--series-color', stroke);
       label.textContent = `${kelvin} K`;

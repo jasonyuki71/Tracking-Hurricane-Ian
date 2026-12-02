@@ -14,8 +14,76 @@
 </header>
 <section class="ian-overview" aria-labelledby="ian-overview-title">
   <h2 id="ian-overview-title">Project Overview</h2>
-  <p>How did Hurricane Ian’s cloud patterns change as it approached southwest Florida? Explore GOES-16 infrared satellite imagery minute by minute over a consistent geographic region. Lower infrared brightness temperatures generally indicate higher cloud tops. Select an area on the map to see how its cold-cloud coverage changed before landfall.</p>
+  <p>
+  How did Hurricane Ian's cloud structure evolve during
+  the final 24 hours before landfall? Our project explores
+  how cold-cloud coverage changed across time, geographic
+  regions, and temperature thresholds using GOES-16
+  infrared satellite data. By combining satellite animation
+  with an interactive line chart, we allow users to connect
+  visible cloud patterns with quantitative changes that
+  may be difficult to identify from satellite images alone.
+</p>
+
 </section>
+
+<section class="ian-overview ian-background">
+  <h2>Why Hurricane Ian?</h2>
+  <p>
+  Hurricane Ian made landfall in southwest Florida on
+  September 28, 2022, as a Category 4 hurricane, causing
+  widespread destruction. Its final 24 hours before
+  landfall provide an important opportunity to examine
+  how the cloud structure of a major hurricane evolves
+  as it approaches populated coastal areas.
+</p>
+
+<p>
+  However, observing satellite images alone makes it
+  difficult to determine whether cold-cloud coverage
+  is expanding, shrinking, or shifting across regions.
+  Our project investigates whether these changes follow
+  a consistent pattern before landfall or vary depending
+  on location and cloud-top temperature.
+</p>
+</section>
+<section class="ian-exploration">
+  <h2>Explore the Final 24 Hours</h2>
+  <p>
+  Follow these three steps to discover how Hurricane Ian's cloud structure changed before landfall.
+  Start with the default geographic region before exploring smaller areas.
+</p>
+
+  <div class="ian-exploration-steps">
+    <div>
+      <h3>01. Observe the Early Peak</h3>
+      <p>
+        Jump to around 21 hours before landfall.
+        Notice the peak in 240 K cloud coverage
+        and observe the corresponding satellite image.
+      </p>
+    </div>
+
+    <div>
+      <h3>02. Compare the Coldest Clouds</h3>
+      <p>
+        Move to around 10 hours before landfall.
+        How does the 220 K coverage compare
+        with its earlier values?
+      </p>
+    </div>
+
+    <div>
+      <h3>03. Explore Regional Differences</h3>
+      <p>
+        Select different areas on the satellite map.
+        Do local cloud patterns follow the same
+        trends as the overall region?
+      </p>
+    </div>
+  </div>
+</section>
+
 <section id="ian-anim" data-asset-dir="ian_full_storm_1min/assets/" data-view-south="18" data-view-west="-90" class="ian-anim" tabindex="0" aria-label="Hurricane Ian 1-minute infrared satellite animation">
   <div class="ian-map-panel">
     <h2>Explore the Satellite Images</h2>
@@ -62,9 +130,111 @@
     <p class="ian-panel-intro">Use Select area on the map to compare cold-cloud coverage within that region. Click the chart to jump to a satellite image.</p>
     <p class="ian-chart-region" aria-live="polite"></p>
     <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
-    <svg class="ian-chart" viewBox="0 0 760 340" role="img" aria-label="Cold cloud area by hours before landfall"></svg>
+    <svg class="ian-chart" viewBox="0 0 760 680" role="img" aria-label="Cold cloud area by hours before landfall"></svg>
     <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
+    <div class="ian-threshold-guide">
+  <h3>Understanding the Thresholds</h3>
+  <p>
+    Lower brightness temperatures generally indicate higher
+    cloud tops and may suggest stronger convection.
+  </p>
+  <p><strong>220 K:</strong> The coldest cloud tops.</p>
+  <p><strong>230 K:</strong> A broader area of cold clouds.</p>
+  <p><strong>240 K:</strong> The broadest cold-cloud coverage
+    among the three thresholds.</p>
+</div>
+
+
   </section>
+</section>
+<div class="ian-findings">
+  <h3>Key Findings</h3>
+  <p class="ian-findings-note">
+    Based on the default geographic region.
+  </p>
+
+  <p>
+    <strong>01. Cloud coverage was not continuously increasing.</strong>
+    Cold-cloud coverage fluctuated throughout the 24 hours
+    before landfall.
+  </p>
+
+  <p>
+    <strong>02. Different thresholds peaked at different times.</strong>
+    The 240 K coverage peaked around 21 hours before landfall,
+    while the 220 K coverage peaked around 10 hours before landfall.
+  </p>
+
+  <p>
+    <strong>03. Location matters.</strong>
+    Select different geographic regions to explore how
+    local cloud patterns differ from the overall trend.
+  </p>
+</div>
+<section class="ian-methodology">
+  <h2>Data Sources &amp; Methodology</h2>
+
+  <div class="ian-methodology-grid">
+    <div>
+      <h3>Data Source</h3>
+      <p>
+  NOAA GOES-16 ABI Band 13 (10.3 μm) infrared satellite
+  imagery from September 27–28, 2022, obtained through the
+  <a href="https://registry.opendata.aws/noaa-goes/"
+     target="_blank" rel="noopener noreferrer">NOAA GOES Open Data Archive</a>.
+  Hurricane track information is based on the
+  <a href="https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf"
+     target="_blank" rel="noopener noreferrer">NHC Hurricane Ian Report</a>.
+</p>
+    </div>
+
+    <div>
+      <h3>Methodology</h3>
+      <p>
+        Satellite data is divided into 0.5° × 0.5° geographic
+        tiles. Cold-cloud coverage is calculated by summing
+        pixel areas below 220 K, 230 K, and 240 K, with
+        adjustments for latitude.
+      </p>
+    </div>
+  </div>
+
+  <p class="ian-limitations">
+    <strong>Limitations:</strong> Cold-cloud coverage provides
+    an indirect indicator of cloud structure and convection.
+    It does not directly measure hurricane intensity, wind
+    speed, or potential damage.
+  </p>
+</section>
+
+<section class="ian-conclusion">
+  <h2>What Can We Learn from Hurricane Ian?</h2>
+
+  <p>
+    <strong>A hurricane's cloud structure tells more than a single story.</strong>
+  </p>
+
+  <p>
+    In the default geographic region, the 240 K and 220 K
+    cloud coverage peaked approximately 10.5 hours apart.
+    This reveals that broader cold-cloud coverage and
+    the coldest cloud coverage did not evolve in sync
+    as Ian approached landfall.
+  </p>
+
+  <p>
+    By linking satellite imagery with quantitative data
+    across time, temperature thresholds, and geographic
+    regions, our visualization reveals patterns that
+    may be overlooked when examining satellite images alone.
+  </p>
+
+  <p>
+    <strong>
+      Understanding a hurricane's evolution requires
+      looking beyond a single image, moment, or measurement.
+    </strong>
+  </p>
 </section>
 
 <!-- ===== Scripts (skip the d3 line if index.html already loads D3 v7) ===== -->
