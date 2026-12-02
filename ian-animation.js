@@ -331,12 +331,11 @@
       .attr('offset', (d) => `${(100 * x(d.bt)) / lw}%`).attr('stop-color', (d) => d.color);
     const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
     g.append('text').attr('class', 'ian-legend-title').attr('y', -6)
-      .text('Cloud-top brightness temperature (K) — colder = higher, stronger convection');
+      .text('Cloud-top brightness temperature (°C)');
     g.append('rect').attr('width', lw).attr('height', lh).attr('fill', `url(#${id})`);
     g.append('g').attr('transform', `translate(0,${lh})`)
-      .call(d3.axisBottom(x).ticks(6).tickSize(4)).call((a) => a.select('.domain').remove());
-    g.selectAll('.thr').data(meta.thresholds || []).join('line')
-      .attr('class', 'thr').attr('x1', x).attr('x2', x).attr('y1', -2).attr('y2', lh + 2);
+      .call(d3.axisBottom(x).ticks(6).tickSize(4).tickFormat(d => Math.round(d - 273.15))).call((a) => a.select('.domain').remove()); g.selectAll('.thr').data(meta.thresholds || []).join('line')
+        .attr('class', 'thr').attr('x1', x).attr('x2', x).attr('y1', -2).attr('y2', lh + 2);
   })();
 
   const chart = $('.ian-chart');
@@ -383,8 +382,7 @@
         .attr('fill', 'none').attr('stroke', stroke).attr('stroke-width', 4);
       const label = document.createElement('li');
       label.style.setProperty('--series-color', stroke);
-      label.textContent = `${kelvin} K`;
-      $('.ian-chart-legend').append(label);
+      label.textContent = `${Math.round(kelvin - 273.15)}°C`; $('.ian-chart-legend').append(label);
       return { path, line };
     });
     const formatBound = (value, positive, negative) =>
