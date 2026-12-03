@@ -11,20 +11,26 @@
 <body>
   <main>
     <header class="ian-page-header">
+      <p class="ian-eyebrow">DSC 106 Final Project · Hsin Yu Ho, Jay Ma, Yi-Ning Wu</p>
       <h1>Tracking Hurricane Ian</h1>
       <p>24 Hours Before Landfall · September 27–28, 2022</p>
+      <p class="ian-hook">
+        At 6:32 p.m. on the night before Hurricane Ian hit Florida, its cloud shield covered
+        <strong>1.2 million km²</strong>, the largest it would get. By 5 a.m., the shield had shrunk by
+        <strong>almost a third</strong>. It looked like the storm was fading. But inside it, the coldest,
+        tallest clouds had grown by <strong>nearly 80%</strong>.
+      </p>
+      <a class="ian-video-link" href="#ian-video">▶ Watch the 2-minute video walkthrough</a>
     </header>
     <section class="ian-overview" aria-labelledby="ian-overview-title">
       <h2 id="ian-overview-title">Project Overview</h2>
       <p>
-        How did Hurricane Ian's cloud structure evolve during
-        the final 24 hours before landfall? Our project explores
-        how cold-cloud coverage changed across time, geographic
-        regions, and temperature thresholds using GOES-16
-        infrared satellite data. By combining satellite animation
-        with an interactive line chart, we allow users to connect
-        visible cloud patterns with quantitative changes that
-        may be difficult to identify from satellite images alone.
+        A satellite loop lets anyone watch a hurricane approach the coast, and its infrared colors show
+        where the cloud tops are coldest and tallest. <strong>But</strong> a loop can't tell you whether those
+        cold clouds are growing or shrinking, or whether the storm's outer shield and its inner core are
+        changing together. <strong>So</strong> we measured every one-minute GOES-16 infrared image from Ian's
+        final 24 hours: how much area is colder than −33, −43, and −53°C, inside any region you choose,
+        linked frame by frame to the satellite animation.
       </p>
 
     </section>
@@ -41,46 +47,42 @@
       </p>
 
       <p>
-        However, observing satellite images alone makes it
-        difficult to determine whether cold-cloud coverage
-        is expanding, shrinking, or shifting across regions.
-        Our project investigates whether these changes follow
-        a consistent pattern before landfall or vary depending
-        on location and cloud-top temperature.
+        Our question: do the broad cold-cloud shield and the coldest cloud tops follow the same clock
+        before landfall, and does the answer change depending on where you look?
       </p>
     </section>
     <section class="ian-exploration">
       <h2>Explore the Final 24 Hours</h2>
       <p>
         Follow these three steps to discover how Hurricane Ian's cloud structure changed before landfall.
-        Start with the default geographic region before exploring smaller areas.
+        Start with the full view before exploring smaller areas.
       </p>
 
       <div class="ian-exploration-steps">
         <div>
-          <h3>01. Observe the Early Peak</h3>
+          <h3>01. Find the Two Peaks</h3>
           <p>
-            Jump to around 21 hours before landfall.
-            Notice the peak in −33°C cloud coverage
-            and observe the corresponding satellite image.
+            The labeled dots on the chart mark when each threshold peaked.
+            Click near the −33°C peak (about 21 hours before landfall)
+            to see what the storm looked like at its widest.
           </p>
         </div>
 
         <div>
-          <h3>02. Compare the Coldest Clouds</h3>
+          <h3>02. Watch the Core Grow</h3>
           <p>
-            Move to around 10 hours before landfall.
-            How does the −53°C coverage compare
-            with its earlier values?
+            Drag the slider from 21 to 10 hours before landfall.
+            The broad −33°C shield shrinks, but what happens
+            to the coldest −53°C clouds?
           </p>
         </div>
 
         <div>
-          <h3>03. Explore Regional Differences</h3>
+          <h3>03. Compare Regions</h3>
           <p>
-            Select different areas on the satellite map.
-            Do local cloud patterns follow the same
-            trends as the overall region?
+            Use the region buttons above the chart, or draw your own box with
+            <strong>Select area</strong>. Does every part of the storm
+            peak at the same time?
           </p>
         </div>
       </div>
@@ -141,9 +143,14 @@
       </div>
       <section class="ian-cloud-chart" aria-labelledby="ian-cloud-title">
         <h2 id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h2>
-        <p class="ian-panel-intro">Choose <strong>Select area</strong> and drag a rectangle on the map to chart
-          cold-cloud coverage inside it. The coordinates above the chart show the area being measured.
-          Click the chart to jump to the corresponding satellite image.</p>
+        <p class="ian-panel-intro">Pick a region below, or choose <strong>Select area</strong> and drag a rectangle
+          on the map. The dashed box on the map shows the area being measured.
+          Hover the chart to read values; click it to jump to that satellite image.</p>
+        <div class="ian-region-presets" role="group" aria-label="Preset regions">
+          <button type="button" data-region="-90,18,-70,37" aria-pressed="true">Full view</button>
+          <button type="button" data-region="-85,23,-80,28" aria-pressed="false">Storm core</button>
+          <button type="button" data-region="-86,30,-76,37" aria-pressed="false">North Florida &amp; Georgia</button>
+        </div>
         <p class="ian-chart-region" aria-live="polite"></p>
         <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
         <svg class="ian-chart" viewBox="0 0 760 680" role="img"
@@ -165,25 +172,26 @@
     <div class="ian-findings">
       <h3>Key Findings</h3>
       <p class="ian-findings-note">
-        Based on the default geographic region.
+        Findings 01 and 02 use the full view (18–37°N, 90–70°W). Finding 03 uses the region buttons.
       </p>
 
       <p>
-        <strong>01. Cloud coverage was not continuously increasing.</strong>
-        Cold-cloud coverage fluctuated throughout the 24 hours
-        before landfall.
+        <strong>01. The outer shield peaked first.</strong>
+        The −33°C area peaked at 1.21 million km² at 6:32 p.m. EDT on September 27,
+        20.6 hours before landfall, then shrank by 30% over the next ten hours.
       </p>
 
       <p>
-        <strong>02. Different thresholds peaked at different times.</strong>
-        The −33°C coverage peaked around 21 hours before landfall,
-        while the −53°C coverage peaked around 10 hours before landfall.
+        <strong>02. The coldest core peaked 10.5 hours later.</strong>
+        While the shield shrank, the −53°C area grew by nearly 80%, peaking at 426,000 km²
+        at 5:01 a.m. EDT. By landfall it had fallen by half.
       </p>
 
       <p>
-        <strong>03. Location matters.</strong>
-        Select different geographic regions to explore how
-        local cloud patterns differ from the overall trend.
+        <strong>03. Different regions ran on different clocks.</strong>
+        Around the storm core, all three thresholds peaked about 12 hours before landfall and then
+        dropped 41–61%. Over north Florida and Georgia, the −33°C shield kept spreading until
+        30 minutes before landfall.
       </p>
     </div>
     <section class="ian-methodology">
@@ -232,11 +240,10 @@
       </p>
 
       <p>
-        In the default geographic region, the −33°C and −53°C
-        cloud coverage peaked approximately 10.5 hours apart.
-        This reveals that broader cold-cloud coverage and
-        the coldest cloud coverage did not evolve in sync
-        as Ian approached landfall.
+        In the full view, the −33°C and −53°C cloud coverage peaked about 10.5 hours apart:
+        Ian's broad cloud shield was shrinking at the same time its coldest core was growing.
+        Zooming into regions adds another layer. The core peaked and faded about 12 hours out,
+        while the clouds spreading over north Florida and Georgia kept growing until landfall.
       </p>
 
       <p>
@@ -252,6 +259,16 @@
           looking beyond a single image, moment, or measurement.
         </strong>
       </p>
+    </section>
+
+    <section id="ian-video" class="ian-video" aria-labelledby="ian-video-title">
+      <h2 id="ian-video-title">Video Walkthrough</h2>
+      <p>A two-minute tour of the visualization and what we found.
+        <a href="https://youtu.be/KaUOZrouwoE" target="_blank" rel="noopener noreferrer">Open on YouTube</a>.</p>
+      <div class="ian-video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/KaUOZrouwoE" title="Tracking Hurricane Ian video walkthrough"
+          loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
     </section>
 
     <!-- ===== Scripts (skip the d3 line if index.html already loads D3 v7) ===== -->

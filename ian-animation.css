@@ -641,3 +641,196 @@ main {
 .ian-conclusion p:last-child {
   margin-bottom: 0;
 }
+/* ===== Final-version additions ===== */
+
+.ian-eyebrow {
+  margin: 0 0 .5rem !important;
+  color: #304e89 !important;
+  font-size: .85rem !important;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.ian-hook {
+  max-width: 62ch;
+  margin-top: 1.25rem !important;
+  color: #172738 !important;
+  font-size: 1.2rem !important;
+  line-height: 1.6;
+}
+
+.ian-video-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #304e89;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ian-video-link:hover {
+  text-decoration: underline;
+}
+
+.ian-region-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 .5rem;
+}
+
+.ian-region-presets button {
+  padding: 7px 12px;
+  border: 1px solid #304d8c;
+  border-radius: 999px;
+  background: #fff;
+  color: #304d8c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ian-region-presets button:hover {
+  background: #eef3fc;
+}
+
+.ian-region-presets button[aria-pressed="true"] {
+  background: #304d8c;
+  color: #fff;
+}
+
+.ian-chart-region {
+  margin: .25rem 0;
+  color: #52647b;
+  font-size: .85rem;
+}
+
+.ian-chart-region::before {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  margin-right: .4em;
+  border-top: 2px dashed #0891b2;
+  vertical-align: middle;
+}
+
+.ian-line-casing {
+  fill: none;
+  stroke: #172738;
+  stroke-width: 5.5;
+  stroke-opacity: .8;
+  stroke-linejoin: round;
+}
+
+.ian-end-label text {
+  font-size: 19px;
+  font-weight: 700;
+  fill: #172738;
+}
+
+.ian-landfall-line {
+  stroke: #ff3b3b;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.ian-peak-guide {
+  stroke: #94a3b8;
+  stroke-dasharray: 3 3;
+}
+
+.ian-peak-dot {
+  stroke: #172738;
+  stroke-width: 2;
+}
+
+.ian-chart .ian-annot-text,
+.ian-chart .ian-bracket-text {
+  font-size: 19px;
+  fill: #172738;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.ian-chart .ian-bracket-text {
+  font-weight: 700;
+}
+
+.ian-bracket {
+  fill: none;
+  stroke: #172738;
+  stroke-width: 1.5;
+}
+
+.ian-hover {
+  pointer-events: none;
+}
+
+.ian-hover-line {
+  stroke: #64748b;
+  stroke-width: 1;
+}
+
+.ian-hover circle {
+  stroke: #172738;
+  stroke-width: 2;
+}
+
+.ian-tip-box {
+  fill: #fff;
+  stroke: #cbd5e1;
+  filter: drop-shadow(0 2px 4px rgba(23, 39, 56, .15));
+}
+
+.ian-chart .ian-tip-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.ian-chart .ian-tip-row {
+  font-size: 19px;
+}
+
+.ian-chart-legend li::before {
+  height: 4px;
+  border: 1px solid #172738;
+  border-top: 0;
+  background: var(--series-color);
+  box-sizing: border-box;
+}
+
+.ian-video {
+  margin: 28px 0 48px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dce4ee;
+  border-radius: 14px;
+}
+
+.ian-video h2 {
+  margin: 0 0 8px;
+}
+
+.ian-video a {
+  color: #304e89;
+}
+
+.ian-video-frame {
+  position: relative;
+  max-width: 860px;
+  aspect-ratio: 16 / 9;
+  margin-top: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #141418;
+}
+
+.ian-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
