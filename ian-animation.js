@@ -32,9 +32,17 @@
   let chartRegion = fullRegion;
   let updateChartRegion = () => { };
   const sameRegion = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
-  function setChartRegion(bounds) {
+  // Which threshold line the chart emphasizes: a kelvin value, or 'all'.
+  let seriesFocus = 'all';
+  let applySeriesFocus = () => { };
+  function setSeriesFocus(focus) {
+    seriesFocus = focus;
+    applySeriesFocus(focus);
+  }
+  function setChartRegion(bounds, focus = 'all') {
     chartRegion = bounds;
     updateChartRegion(bounds);
+    setSeriesFocus(focus);
     root.querySelectorAll('.ian-region-presets button').forEach((button) => {
       const preset = button.dataset.region.split(',').map(Number);
       button.setAttribute('aria-pressed', String(sameRegion(preset, bounds)));
@@ -166,56 +174,93 @@
   // ---------- Drawing ----------
   let curIndex = 0;
 
+  // Paints the satellite frame and map overlays onto a 2D context.
+  // s = CSS pixels per image pixel; (ox, oy) = device-pixel offset of the image origin.
+  function paintScene(c, s, ox, oy, d, { measureBox = true, smooth = true } = {}) {
+    c.setTransform(d * s, 0, 0, d * s, ox, oy);
+    c.imageSmoothingEnabled = smooth;
+    if (video.readyState >= 2) c.drawImage(video, 0, 0, W, H);
+
+    const px = 1 / s;                         // 1 CSS pixel in image units
+    c.lineJoin = 'round';
+    c.lineWidth = 0.6 * px; c.strokeStyle = 'rgba(255,255,255,0.18)'; c.stroke(gratPath);
+    c.lineWidth = 0.8 * px; c.strokeStyle = 'rgba(255,255,255,0.45)'; c.stroke(statePath);
+    c.lineWidth = 1.2 * px; c.strokeStyle = 'rgba(255,255,255,0.85)'; c.stroke(coastPath);
+
+    // Best-track line
+    c.setLineDash([4 * px, 3 * px]);
+    c.lineWidth = 1.5 * px; c.strokeStyle = 'rgba(255,255,255,0.9)';
+    c.beginPath();
+    trackPts.forEach((p, i) => (i ? c.lineTo(...p.xy) : c.moveTo(...p.xy)));
+    c.stroke();
+    c.setLineDash([]);
+
+    // landfall marker
+    c.fillStyle = '#ff3b3b';
+    c.beginPath(); c.arc(landfallXY[0], landfallXY[1], 4 * px, 0, 2 * Math.PI); c.fill();
+
+    // Outline of the area the chart is measuring (hidden for the full view)
+    if (measureBox && !sameRegion(chartRegion, fullRegion)) {
+      const [west, south, east, north] = chartRegion;
+      const [x0, y0] = projection([west, north]);
+      const [x1, y1] = projection([east, south]);
+      c.setLineDash([6 * px, 4 * px]);
+      c.lineWidth = 4 * px; c.strokeStyle = 'rgba(0,0,0,0.6)';
+      c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      c.lineWidth = 2 * px; c.strokeStyle = '#22d3ee';
+      c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      c.setLineDash([]);
+    }
+
+    const [cx, cy] = stormXY(centerMs[curIndex] + markerLeadMs);
+    c.lineWidth = 2 * px; c.strokeStyle = '#fff';
+    c.beginPath(); c.arc(cx, cy, 7 * px, 0, 2 * Math.PI); c.stroke();
+    c.beginPath();
+    c.moveTo(cx - 11 * px, cy); c.lineTo(cx - 4 * px, cy);
+    c.moveTo(cx + 4 * px, cy); c.lineTo(cx + 11 * px, cy);
+    c.stroke();
+  }
+
   function draw() {
     if (!cssW) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#141418';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     const s = base * t.k;
-    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (t.x - imageLeft * s), dpr * t.y);
-    ctx.imageSmoothingEnabled = t.k < 4;      // crisp 2-km pixels when zoomed in
-    if (video.readyState >= 2) ctx.drawImage(video, 0, 0, W, H);
-
-    const px = 1 / s;                         // 1 CSS pixel in image units
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 0.6 * px; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke(gratPath);
-    ctx.lineWidth = 0.8 * px; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke(statePath);
-    ctx.lineWidth = 1.2 * px; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke(coastPath);
-
-    // Best-track line
-    ctx.setLineDash([4 * px, 3 * px]);
-    ctx.lineWidth = 1.5 * px; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.beginPath();
-    trackPts.forEach((p, i) => (i ? ctx.lineTo(...p.xy) : ctx.moveTo(...p.xy)));
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // landfall marker
-    ctx.fillStyle = '#ff3b3b';
-    ctx.beginPath(); ctx.arc(landfallXY[0], landfallXY[1], 4 * px, 0, 2 * Math.PI); ctx.fill();
-
-    // Outline of the area the chart is measuring (hidden for the full view)
-    if (!sameRegion(chartRegion, fullRegion)) {
-      const [west, south, east, north] = chartRegion;
-      const [x0, y0] = projection([west, north]);
-      const [x1, y1] = projection([east, south]);
-      ctx.setLineDash([6 * px, 4 * px]);
-      ctx.lineWidth = 4 * px; ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-      ctx.lineWidth = 2 * px; ctx.strokeStyle = '#22d3ee';
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-      ctx.setLineDash([]);
-    }
-
-    const [cx, cy] = stormXY(centerMs[curIndex] + markerLeadMs);
-    ctx.lineWidth = 2 * px; ctx.strokeStyle = '#fff';
-    ctx.beginPath(); ctx.arc(cx, cy, 7 * px, 0, 2 * Math.PI); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - 11 * px, cy); ctx.lineTo(cx - 4 * px, cy);
-    ctx.moveTo(cx + 4 * px, cy); ctx.lineTo(cx + 11 * px, cy);
-    ctx.stroke();
+    paintScene(ctx, s, dpr * (t.x - imageLeft * s), dpr * t.y, dpr, { smooth: t.k < 4 });
+    drawHero();
   }
+
+  // ---------- Hero: a full-bleed view of the same frame ----------
+  const heroCanvas = document.querySelector('.hero-image');
+  const heroCtx = heroCanvas && heroCanvas.getContext('2d');
+  const heroFocus = projection([-81.5, 27.5]);   // between the storm and the Florida coast
+  let heroVisible = true;
+  function drawHero() {
+    if (!heroCtx || !heroVisible) return;
+    const hw = heroCanvas.clientWidth, hh = heroCanvas.clientHeight;
+    if (!hw || !hh) return;
+    const d = window.devicePixelRatio || 1;
+    if (heroCanvas.width !== Math.round(hw * d) || heroCanvas.height !== Math.round(hh * d)) {
+      heroCanvas.width = Math.round(hw * d);
+      heroCanvas.height = Math.round(hh * d);
+    }
+    heroCtx.setTransform(1, 0, 0, 1, 0, 0);
+    heroCtx.fillStyle = '#1d0c26';
+    heroCtx.fillRect(0, 0, heroCanvas.width, heroCanvas.height);
+    const s = Math.max(hw / W, hh / H) * 1.25;
+    const ox = Math.min(0, Math.max(hw - W * s, hw * 0.64 - heroFocus[0] * s));
+    const oy = Math.min(0, Math.max(hh - H * s, hh * 0.45 - heroFocus[1] * s));
+    paintScene(heroCtx, s, ox * d, oy * d, d, { measureBox: false });
+  }
+  if (heroCanvas) {
+    new ResizeObserver(drawHero).observe(heroCanvas);
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      drawHero();
+    }).observe(heroCanvas);
+  }
+  const heroTminus = document.querySelector('.hero-tminus');
 
   // ---------- Time UI ----------
   const fmtUTC = d3.utcFormat('%b %-d, %Y  %H:%M UTC');
@@ -233,9 +278,9 @@
     timeUTC.textContent = fmtUTC(d);
     timeLocal.textContent = fmtLocal.format(d);
     const mins = Math.max(0, Math.round(f.h * 60));
-    tminus.textContent = f.h >= 0
-      ? `T−${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')} to landfall`
-      : 'Landfall';
+    const clock = `T−${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    tminus.textContent = f.h >= 0 ? `${clock} to landfall` : 'Landfall';
+    if (heroTminus) heroTminus.textContent = clock;
     srcBadge.textContent = f.meso_pct > 0
       ? `1-min mesoscale ${f.src} (${f.meso_pct.toFixed(0)}% of view) · edges: 5-min CONUS`
       : '5-min CONUS only';
@@ -250,6 +295,7 @@
   // coalesce rapid seeks (slider dragging)
   let pendingSeek = null;
   function seekTo(i) {
+    hideNarration();
     i = Math.max(0, Math.min(N - 1, i));
     updateUI(i);
     pendingSeek = i;
@@ -262,8 +308,22 @@
 
   // ---------- Playback ----------
   const hasRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  let stopAtSteps = true;
+  let lastPlayIndex = null;
   function tick() {
-    updateUI(indexFromVideo());
+    const i = indexFromVideo();
+    if (stopAtSteps && lastPlayIndex !== null && !video.paused) {
+      const stop = playStops.find((st) => st.frame > lastPlayIndex && st.frame <= i);
+      if (stop) {
+        lastPlayIndex = null;
+        video.pause();
+        seekTo(stop.frame);
+        showNarration(stop.index);
+        return;
+      }
+    }
+    lastPlayIndex = video.paused ? null : i;
+    updateUI(i);
     draw();
     if (!video.paused && !video.ended) {
       hasRVFC ? video.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
@@ -271,7 +331,9 @@
   }
   function setPlaying(on) {
     if (on) {
-      if (curIndex >= N - 1) { video.currentTime = 0.5 / fps; }
+      hideNarration();
+      if (curIndex >= N - 1) { video.currentTime = 0.5 / fps; curIndex = 0; }
+      lastPlayIndex = curIndex;
       video.playbackRate = +speedSel.value;
       video.play().then(tick).catch(() => { });
     } else {
@@ -329,15 +391,16 @@
       .scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     zt().call(zoom.transform, zoom.constrain()(target, viewport, viewport));
   }
+  function applyRegion(bounds, focus = 'all') {
+    cancelRegion();
+    const isFull = sameRegion(bounds, fullRegion);
+    if (!sameRegion(bounds, chartRegion)) setChartRegion(isFull ? fullRegion : bounds, focus);
+    else setSeriesFocus(focus);
+    if (isFull) zt().call(zoom.transform, d3.zoomIdentity);
+    else zoomToRegion(bounds);
+  }
   root.querySelectorAll('.ian-region-presets button').forEach((button) => {
-    button.addEventListener('click', () => {
-      cancelRegion();
-      const bounds = button.dataset.region.split(',').map(Number);
-      const isFull = sameRegion(bounds, fullRegion);
-      setChartRegion(isFull ? fullRegion : bounds);
-      if (isFull) zt().call(zoom.transform, d3.zoomIdentity);
-      else zoomToRegion(bounds);
-    });
+    button.addEventListener('click', () => applyRegion(button.dataset.region.split(',').map(Number)));
   });
 
   $('.ian-zoom-eye').addEventListener('click', () => {
@@ -381,12 +444,93 @@
   })();
 
   const chart = $('.ian-chart');
+  let chartReady = Promise.resolve();
   if (chart) {
     const status = $('.ian-chart-status');
-    drawCloudChart(chart).then(() => { status.hidden = true; }).catch((error) => {
+    chartReady = drawCloudChart(chart).then(() => { status.hidden = true; }).catch((error) => {
       status.textContent = 'Could not load cold cloud coverage.';
       console.error(error);
     });
+  }
+
+  // ---------- Story: scroll-driven steps, plus stops when Play reaches them ----------
+  const storySteps = [...document.querySelectorAll('.ian-step')];
+  const frameNearest = (hours) => d3.leastIndex(frames, (f) => Math.abs(f.h - hours));
+  const stepRegion = (el) => el.dataset.region.split(',').map(Number);
+  const stepFocus = (el) => (el.dataset.focus === 'all' ? 'all' : +el.dataset.focus);
+  // Steps that measure the full view double as stops during playback (region jumps mid-play would be jarring).
+  const playStops = storySteps
+    .map((el, index) => ({ el, index, frame: frameNearest(+el.dataset.hours) }))
+    .filter(({ el }) => sameRegion(stepRegion(el), fullRegion))
+    .sort((a, b) => a.frame - b.frame);
+
+  function applyStep(i, { seek = true } = {}) {
+    const step = storySteps[i];
+    if (!step) return;
+    storySteps.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    document.dispatchEvent(new CustomEvent('ian:story-step', { detail: { index: i } }));
+    applyRegion(stepRegion(step), stepFocus(step));
+    if (seek) {
+      video.pause();
+      document.dispatchEvent(new CustomEvent('ian:seek-hours', { detail: { hours: +step.dataset.hours } }));
+    }
+  }
+
+  const narration = $('.ian-narration');
+  function showNarration(i) {
+    const step = storySteps[i];
+    if (!narration || !step) return;
+    narration.querySelector('.ian-narration-title').textContent = step.querySelector('h3').textContent;
+    narration.querySelector('.ian-narration-text').textContent = step.querySelector('p').textContent;
+    narration.hidden = false;
+    applyStep(i, { seek: false });
+  }
+  function hideNarration() {
+    if (narration) narration.hidden = true;
+  }
+
+  function setupStory() {
+    const wide = window.matchMedia('(min-width: 1100px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let ignoreScrollUntil = 0;
+    const observer = new IntersectionObserver((entries) => {
+      if (!wide.matches || performance.now() < ignoreScrollUntil) return;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) applyStep(storySteps.indexOf(entry.target));
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    storySteps.forEach((step, i) => {
+      observer.observe(step);
+      // On narrow screens the map isn't pinned beside the text, so each step gets a button instead.
+      const show = step.querySelector('.ian-step-show');
+      if (show) {
+        show.addEventListener('click', () => {
+          applyStep(i);
+          root.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        });
+      }
+    });
+    document.addEventListener('ian:story-goto', (event) => {
+      const i = event.detail.index;
+      applyStep(i);
+      if (wide.matches) {
+        ignoreScrollUntil = performance.now() + 1200;
+        storySteps[i].scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+
+    if (narration) {
+      narration.querySelector('.ian-narration-continue').addEventListener('click', () => setPlaying(true));
+      narration.querySelector('.ian-narration-skip').addEventListener('click', () => {
+        stopAtSteps = false;
+        setPlaying(true);
+      });
+    }
+
+    // Open on the first story moment, so the hero shows Ian at its widest.
+    if (storySteps[0]) {
+      document.dispatchEvent(new CustomEvent('ian:seek-hours', { detail: { hours: +storySteps[0].dataset.hours } }));
+    }
   }
 
   async function drawCloudChart(chart) {
@@ -412,17 +556,45 @@
     const fmtArea = (v) => v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1e3)}k`;
     const grid = svg.append('g').attr('class', 'ian-chart-grid').attr('transform', `translate(${left},0)`);
     const yAxis = svg.append('g').attr('transform', `translate(${left},0)`);
-    svg.append('g').attr('transform', `translate(0,${bottom})`)
+    svg.append('g').attr('class', 'ian-x-axis').attr('transform', `translate(0,${bottom})`)
       .call(d3.axisBottom(x).ticks(12).tickFormat((d) => (d === 0 ? 'Landfall' : d)));
-    svg.append('text').attr('x', (left + right) / 2).attr('y', bottom + 55)
+    svg.append('text').attr('x', (left + right) / 2).attr('y', bottom + 104)
       .attr('text-anchor', 'middle').text('Hours before landfall');
-    svg.append('text').attr('transform', `translate(23,${(top + bottom) / 2}) rotate(-90)`)
+    svg.append('text').attr('class', 'ian-y-title').attr('transform', `translate(23,${(top + bottom) / 2}) rotate(-90)`)
       .attr('text-anchor', 'middle').text('Cold cloud area (km²)');
     svg.append('line').attr('class', 'ian-landfall-line')
       .attr('x1', x(0)).attr('x2', x(0)).attr('y1', top).attr('y2', bottom);
 
-    // Lines keep the map's colors (so they match the satellite legend) but get a
-    // dark casing so the light yellow/lime stay readable on white.
+    // Story steps as numbered markers on the time axis: the story is a timeline.
+    const markerY = bottom + 60;
+    const markerSteps = [...document.querySelectorAll('.ian-step')];
+    svg.append('text').attr('class', 'ian-story-axis-label').attr('x', left - 14).attr('y', markerY)
+      .attr('dy', '0.35em').attr('text-anchor', 'end').text('Story');
+    const markers = svg.append('g').selectAll('g')
+      .data(markerSteps.map((el, index) => ({ index, hours: +el.dataset.hours, title: el.querySelector('h3').textContent }))
+        .filter((d) => d.hours > 0))
+      .join('g')
+      .attr('class', 'ian-story-marker')
+      .attr('transform', (d) => `translate(${x(d.hours)},${markerY})`)
+      .attr('tabindex', 0)
+      .attr('role', 'button')
+      .attr('aria-label', (d) => `Story step ${d.index + 1}: ${d.title}`)
+      .on('click', (event, d) => document.dispatchEvent(new CustomEvent('ian:story-goto', { detail: { index: d.index } })))
+      .on('keydown', (event, d) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          document.dispatchEvent(new CustomEvent('ian:story-goto', { detail: { index: d.index } }));
+        }
+      });
+    markers.append('line').attr('y1', -14).attr('y2', -(markerY - bottom)).attr('class', 'ian-peak-guide');
+    markers.append('circle').attr('r', 14);
+    markers.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').text((d) => d.index + 1);
+    document.addEventListener('ian:story-step', (event) => {
+      markers.classed('is-current', (d) => d.index === event.detail.index);
+    });
+
+    // Lines keep the map's colors (so they match the satellite legend), with a casing
+    // in the page's ground color so overlapping lines stay separate.
     const lines = svg.append('g');
     const series = thresholds.map((kelvin, index) => {
       const stroke = color(kelvin);
@@ -438,8 +610,17 @@
       const label = document.createElement('li');
       label.style.setProperty('--series-color', stroke);
       label.textContent = name; $('.ian-chart-legend').append(label);
-      return { index, stroke, name, line, casing, path, endLabel };
+      return { index, stroke, name, line, casing, path, endLabel, label };
     });
+    // Story steps can emphasize one threshold; the others fade back.
+    applySeriesFocus = (focus) => {
+      series.forEach((s) => {
+        const on = focus === 'all' || thresholds[s.index] === focus;
+        [s.path, s.casing, s.endLabel].forEach((sel) => sel.classed('is-dim', !on));
+        s.label.classList.toggle('is-dim', !on);
+      });
+    };
+    applySeriesFocus(seriesFocus);
     const byName = (k) => series[k];
     const coldest = 0, broadest = thresholds.length - 1;   // −53 °C and −33 °C
 
@@ -546,9 +727,8 @@
     };
     updateChartRegion(chartRegion);
 
-    const cursor = svg.append('line').attr('stroke', '#973b43').attr('stroke-dasharray', '4 3')
-      .attr('stroke-width', 2).attr('y1', top).attr('y2', bottom);
-    const time = svg.append('text').attr('y', 20).attr('fill', '#973b43').attr('font-weight', 600);
+    const cursor = svg.append('line').attr('class', 'ian-cursor').attr('y1', top).attr('y2', bottom);
+    const time = svg.append('text').attr('class', 'ian-cursor-label').attr('y', 20);
     function showTime(hours) {
       cursor.attr('x1', x(hours)).attr('x2', x(hours));
       time.attr('x', Math.max(left, Math.min(x(hours) - 100, right - 200)))
@@ -568,7 +748,7 @@
     const tipRows = [...series].reverse().map((s, i) => {
       const row = tip.append('g').attr('transform', `translate(14,${60 + i * 26})`);
       row.append('rect').attr('y', -10).attr('width', 12).attr('height', 12).attr('rx', 2)
-        .attr('fill', s.stroke).attr('stroke', '#172738');
+        .attr('fill', s.stroke).attr('class', 'ian-tip-swatch');
       return { s, text: row.append('text').attr('class', 'ian-tip-row').attr('x', 20) };
     });
     function showHover(event) {
@@ -605,6 +785,7 @@
     loading.remove();
     seekTo(0);
     resize();
+    chartReady.then(setupStory);
   }, { once: true });
   video.addEventListener('error', () => {
     loading.textContent = 'Could not load ian_ir_1min.mp4 — check the assets/ path.';

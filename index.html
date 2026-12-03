@@ -4,278 +4,279 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hurricane Ian satellite timeline</title>
+  <title>Tracking Hurricane Ian: 24 Hours Before Landfall</title>
+  <meta name="theme-color" content="#1d0c26">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
   <link rel="stylesheet" href="ian-animation.css">
 </head>
 
 <body>
-  <main>
-    <header class="ian-page-header">
-      <p class="ian-eyebrow">DSC 106 Final Project · Hsin Yu Ho, Jay Ma, Yi-Ning Wu</p>
+  <a class="skip-link" href="#ian-anim">Skip to the interactive map</a>
+
+  <header class="hero">
+    <!-- Mirrors the live satellite map below, so the hero always shows the moment the map is on. -->
+    <canvas class="hero-image" aria-hidden="true"></canvas>
+    <div class="hero-text">
       <h1>Tracking Hurricane Ian</h1>
-      <p>24 Hours Before Landfall · September 27–28, 2022</p>
-      <p class="ian-hook">
-        At 6:32 p.m. on the night before Hurricane Ian hit Florida, its cloud shield covered
-        <strong>1.2 million km²</strong>, the largest it would get. By 5 a.m., the shield had shrunk by
-        <strong>almost a third</strong>. It looked like the storm was fading. But inside it, the coldest,
-        tallest clouds had grown by <strong>nearly 80%</strong>.
-      </p>
-      <a class="ian-video-link" href="#ian-video">▶ Watch the 2-minute video walkthrough</a>
-    </header>
-    <section class="ian-overview" aria-labelledby="ian-overview-title">
+      <p class="hero-dek">24 Hours Before Landfall · September 27–28, 2022</p>
+      <p class="hero-byline">Hsin Yu Ho, Jay Ma, and Yi-Ning Wu</p>
+    </div>
+    <p class="hero-clock" aria-hidden="true">
+      <span class="hero-tminus">T−24:00</span>
+      <span class="hero-when">to landfall</span>
+    </p>
+  </header>
+
+  <main>
+    <section class="lede" aria-labelledby="ian-overview-title">
       <h2 id="ian-overview-title">Project Overview</h2>
       <p>
-        A satellite loop lets anyone watch a hurricane approach the coast, and its infrared colors show
-        where the cloud tops are coldest and tallest. <strong>But</strong> a loop can't tell you whether those
-        cold clouds are growing or shrinking, or whether the storm's outer shield and its inner core are
-        changing together. <strong>So</strong> we measured every one-minute GOES-16 infrared image from Ian's
-        final 24 hours: how much area is colder than −33, −43, and −53°C, inside any region you choose,
-        linked frame by frame to the satellite animation.
+        How did Hurricane Ian's cloud structure evolve during the final 24 hours before landfall? Our project
+        explores how cold-cloud coverage changed across time, geographic regions, and temperature thresholds
+        using GOES-16 infrared satellite data. By combining satellite animation with an interactive line chart,
+        we allow users to connect visible cloud patterns with quantitative changes that may be difficult to
+        identify from satellite images alone.
       </p>
 
-    </section>
-
-    <section class="ian-overview ian-background">
       <h2>Why Hurricane Ian?</h2>
       <p>
-        Hurricane Ian made landfall in southwest Florida on
-        September 28, 2022, as a Category 4 hurricane, causing
-        widespread destruction. Its final 24 hours before
-        landfall provide an important opportunity to examine
-        how the cloud structure of a major hurricane evolves
-        as it approaches populated coastal areas.
+        Hurricane Ian made landfall in southwest Florida on September 28, 2022, as a Category 4 hurricane,
+        causing widespread destruction. Its final 24 hours before landfall provide an important opportunity to
+        examine how the cloud structure of a major hurricane evolves as it approaches populated coastal areas.
       </p>
-
       <p>
-        Our question: do the broad cold-cloud shield and the coldest cloud tops follow the same clock
-        before landfall, and does the answer change depending on where you look?
+        However, observing satellite images alone makes it difficult to determine whether cold-cloud coverage
+        is expanding, shrinking, or shifting across regions. Our project investigates whether these changes
+        follow a consistent pattern before landfall or vary depending on location and cloud-top temperature.
       </p>
-    </section>
-    <section class="ian-exploration">
-      <h2>Explore the Final 24 Hours</h2>
-      <p>
-        Follow these three steps to discover how Hurricane Ian's cloud structure changed before landfall.
-        Start with the full view before exploring smaller areas.
-      </p>
-
-      <div class="ian-exploration-steps">
-        <div>
-          <h3>01. Find the Two Peaks</h3>
-          <p>
-            The labeled dots on the chart mark when each threshold peaked.
-            Click near the −33°C peak (about 21 hours before landfall)
-            to see what the storm looked like at its widest.
-          </p>
-        </div>
-
-        <div>
-          <h3>02. Watch the Core Grow</h3>
-          <p>
-            Drag the slider from 21 to 10 hours before landfall.
-            The broad −33°C shield shrinks, but what happens
-            to the coldest −53°C clouds?
-          </p>
-        </div>
-
-        <div>
-          <h3>03. Compare Regions</h3>
-          <p>
-            Use the region buttons above the chart, or draw your own box with
-            <strong>Select area</strong>. Does every part of the storm
-            peak at the same time?
-          </p>
-        </div>
-      </div>
+      <p class="lede-links"><a href="#ian-video">Watch the video walkthrough</a></p>
     </section>
 
-    <section id="ian-anim" data-asset-dir="ian_full_storm_1min/assets/" data-view-south="18" data-view-west="-90"
-      class="ian-anim" tabindex="0" aria-label="Hurricane Ian 1-minute infrared satellite animation">
-      <div class="ian-map-panel">
-        <h2>Explore the Satellite Images</h2>
-        <p class="ian-panel-intro">Move the slider or press Play to follow Hurricane Ian minute by minute during the 24
-          hours before landfall. The color scale shows infrared brightness temperature. Lower temperatures generally
-          indicate higher cloud tops.</p>
-        <div class="ian-stage">
-          <canvas class="ian-canvas" role="img" aria-label="Infrared satellite map of Hurricane Ian"
-            aria-describedby="ian-map-guide"></canvas>
-          <svg class="ian-region-overlay" aria-hidden="true" hidden></svg>
-          <div class="ian-loading">Loading satellite loop…</div>
-
-          <div class="ian-hud">
-            <div class="ian-tminus"></div>
-            <div class="ian-time-utc"></div>
-            <div class="ian-time-local"></div>
-          </div>
-
-          <div class="ian-zoom-btns">
-            <button class="ian-zoom-in" title="Zoom in">+</button>
-            <button class="ian-zoom-out" title="Zoom out">−</button>
-            <button class="ian-zoom-eye" title="Zoom to the storm-center marker">◎</button>
-            <button class="ian-zoom-reset" title="Show whole region">⤢</button>
-          </div>
-
-          <div class="ian-readout"></div>
-          <div class="ian-source"></div>
+    <!-- Scroll-driven story: each .ian-step sets the time (hours before landfall), the chart region
+         (west,south,east,north), and which threshold to highlight (kelvin, or "all") when it scrolls
+         into the middle of the screen. Steps whose region is the full view also become stops when
+         you press Play. -->
+    <div class="ian-scrolly">
+      <div class="ian-steps">
+        <div class="ian-steps-intro">
+          <h2>Explore the Final 24 Hours</h2>
+          <p>Scroll through these three steps to discover how Hurricane Ian's cloud structure changed before
+            landfall. The map and chart follow along.</p>
         </div>
 
-        <div class="ian-controls">
-          <button type="button" class="ian-select-region" aria-pressed="false">Select area</button>
-          <button class="ian-play" aria-pressed="false">▶ Play</button>
-          <input class="ian-slider" type="range" aria-label="Time" />
-          <select class="ian-speed" aria-label="Playback speed">
-            <option value="0.5">15 min / s</option>
-            <option value="1" selected>30 min / s</option>
-            <option value="2">60 min / s</option>
-            <option value="4">120 min / s</option>
-          </select>
-        </div>
+        <article class="ian-step" data-hours="20.55" data-region="-90,18,-70,37" data-focus="240">
+          <h3>01. Observe the Early Peak</h3>
+          <p>Around 21 hours before landfall, notice the peak in −33°C cloud coverage and observe the
+            corresponding satellite image.</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
 
-        <p class="ian-region-status" role="status" hidden></p>
-        <svg class="ian-legend"></svg>
-        <div class="ian-threshold-guide" id="ian-map-guide">
-          <h3>Reading the Satellite Map</h3>
-          <p><strong>Map symbols: </strong> The dashed white line shows Ian’s track; the white crosshair marks
-            the estimated storm center; the red dot marks the Florida landfall location.</p>
-          <p><strong>Imagery label: </strong> The percentage shows how much of the current view uses one-minute
-            imagery focused on the storm. The rest uses five-minute imagery from the broader continental U.S. scan (CONUS).</p>
-          <p><strong>Playback speed: </strong> There are four playback speeds available, each corresponding to a different rate of time progression.</p>
-        </div>
+        <article class="ian-step" data-hours="10.07" data-region="-90,18,-70,37" data-focus="220">
+          <h3>02. Compare the Coldest Clouds</h3>
+          <p>Now around 10 hours before landfall. How does the −53°C coverage compare with its earlier values?</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
+
+        <article class="ian-step" data-hours="12.25" data-region="-85,23,-80,28" data-focus="all">
+          <h3>03. Explore Regional Differences</h3>
+          <p>Select different areas on the satellite map. Do local cloud patterns follow the same trends as the
+            overall region?</p>
+          <p class="ian-step-note">The chart now measures only the storm core. Try the other region buttons, or
+            choose Select area and draw your own box.</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
       </div>
-      <section class="ian-cloud-chart" aria-labelledby="ian-cloud-title">
-        <h2 id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h2>
-        <p class="ian-panel-intro">Pick a region below, or choose <strong>Select area</strong> and drag a rectangle
-          on the map. The dashed box on the map shows the area being measured.
-          Hover the chart to read values; click it to jump to that satellite image.</p>
-        <div class="ian-region-presets" role="group" aria-label="Preset regions">
-          <button type="button" data-region="-90,18,-70,37" aria-pressed="true">Full view</button>
-          <button type="button" data-region="-85,23,-80,28" aria-pressed="false">Storm core</button>
-          <button type="button" data-region="-86,30,-76,37" aria-pressed="false">North Florida &amp; Georgia</button>
-        </div>
-        <p class="ian-chart-region" aria-live="polite"></p>
-        <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
-        <svg class="ian-chart" viewBox="0 0 760 680" role="img"
-          aria-label="Cold cloud area by hours before landfall"></svg>
-        <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
-        <div class="ian-threshold-guide">
-          <h3>Understanding the Thresholds</h3>
-          <p>
-            Lower brightness temperatures generally indicate higher
-            cloud tops and may suggest stronger convection.
-          </p>
-          <p><strong>−53°C (220 K):</strong> The coldest cloud tops.</p>
-          <p><strong>−43°C (230 K):</strong> A broader area of cold clouds.</p>
-          <p><strong>−33°C (240 K):</strong> The broadest cold-cloud coverage among the three thresholds.</p>
+
+      <section id="ian-anim" data-asset-dir="ian_full_storm_1min/assets/" data-view-south="18"
+        data-view-west="-90" class="ian-anim" tabindex="0"
+        aria-label="Hurricane Ian satellite map and cold cloud chart">
+        <div class="ian-map-panel">
+          <h3 class="panel-title">Explore the Satellite Images</h3>
+          <div class="ian-stage">
+            <canvas class="ian-canvas" role="img" aria-label="Infrared satellite map of Hurricane Ian"
+              aria-describedby="ian-map-guide"></canvas>
+            <svg class="ian-region-overlay" aria-hidden="true" hidden></svg>
+            <div class="ian-loading">Loading satellite loop…</div>
+
+            <div class="ian-hud">
+              <div class="ian-tminus"></div>
+              <div class="ian-time-utc"></div>
+              <div class="ian-time-local"></div>
+            </div>
+
+            <div class="ian-zoom-btns">
+              <button type="button" class="ian-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" class="ian-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" class="ian-zoom-eye" aria-label="Zoom to the storm center"
+                title="Zoom to the storm center">◎</button>
+              <button type="button" class="ian-zoom-reset" aria-label="Show the whole region"
+                title="Show the whole region">⤢</button>
+            </div>
+
+            <!-- Shown when Play reaches a story step -->
+            <div class="ian-narration" role="status" hidden>
+              <h4 class="ian-narration-title"></h4>
+              <p class="ian-narration-text"></p>
+              <div class="ian-narration-actions">
+                <button type="button" class="ian-narration-continue">Continue ▶</button>
+                <button type="button" class="ian-narration-skip">Play without stops</button>
+              </div>
+            </div>
+
+            <div class="ian-readout"></div>
+            <div class="ian-source"></div>
+          </div>
+
+          <div class="ian-controls">
+            <button type="button" class="ian-play" aria-pressed="false">▶ Play</button>
+            <input class="ian-slider" type="range" aria-label="Time before landfall" />
+            <select class="ian-speed" aria-label="Playback speed">
+              <option value="0.5">15 min / s</option>
+              <option value="1" selected>30 min / s</option>
+              <option value="2">60 min / s</option>
+              <option value="4">120 min / s</option>
+            </select>
+            <button type="button" class="ian-select-region" aria-pressed="false">Select area</button>
+          </div>
+
+          <p class="ian-region-status" role="status" hidden></p>
+          <svg class="ian-legend"></svg>
         </div>
 
+        <section class="ian-cloud-chart" aria-labelledby="ian-cloud-title">
+          <h3 class="panel-title" id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h3>
+          <div class="ian-region-presets" role="group" aria-label="Region to measure">
+            <button type="button" data-region="-90,18,-70,37" aria-pressed="true">Full view</button>
+            <button type="button" data-region="-85,23,-80,28" aria-pressed="false">Storm core</button>
+            <button type="button" data-region="-86,30,-76,37" aria-pressed="false">North Florida &amp;
+              Georgia</button>
+          </div>
+          <p class="ian-chart-region" aria-live="polite"></p>
+          <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
+          <svg class="ian-chart" viewBox="0 0 760 740" role="img"
+            aria-label="Cold cloud area by hours before landfall"></svg>
+          <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
+        </section>
       </section>
-    </section>
-    <div class="ian-findings">
-      <h3>Key Findings</h3>
-      <p class="ian-findings-note">
-        Findings 01 and 02 use the full view (18–37°N, 90–70°W). Finding 03 uses the region buttons.
-      </p>
-
-      <p>
-        <strong>01. The outer shield peaked first.</strong>
-        The −33°C area peaked at 1.21 million km² at 6:32 p.m. EDT on September 27,
-        20.6 hours before landfall, then shrank by 30% over the next ten hours.
-      </p>
-
-      <p>
-        <strong>02. The coldest core peaked 10.5 hours later.</strong>
-        While the shield shrank, the −53°C area grew by nearly 80%, peaking at 426,000 km²
-        at 5:01 a.m. EDT. By landfall it had fallen by half.
-      </p>
-
-      <p>
-        <strong>03. Different regions ran on different clocks.</strong>
-        Around the storm core, all three thresholds peaked about 12 hours before landfall and then
-        dropped 41–61%. Over north Florida and Georgia, the −33°C shield kept spreading until
-        30 minutes before landfall.
-      </p>
     </div>
-    <section class="ian-methodology">
-      <h2>Data Sources &amp; Methodology</h2>
 
-      <div class="ian-methodology-grid">
+    <section class="ian-reading" aria-label="How to read the visualization">
+      <div id="ian-map-guide">
+        <h2>Reading the Satellite Map</h2>
+        <p>Move the slider or press Play to follow Hurricane Ian minute by minute during the 24 hours before
+          landfall. The color scale shows infrared brightness temperature. Lower temperatures generally indicate
+          higher cloud tops.</p>
+        <p><strong>Map symbols:</strong> The dashed white line shows Ian’s track; the white crosshair marks the
+          estimated storm center; the red dot marks the Florida landfall location.</p>
+        <p><strong>Imagery label:</strong> The percentage shows how much of the current view uses one-minute
+          imagery focused on the storm. The rest uses five-minute imagery from the broader continental U.S. scan
+          (CONUS).</p>
+        <p><strong>Playback speed:</strong> There are four playback speeds available, each corresponding to a
+          different rate of time progression. Playback pauses at the story steps; choose Play without stops to
+          skip them.</p>
+      </div>
+      <div>
+        <h2>Understanding the Thresholds</h2>
+        <p>Choose <strong>Select area</strong> and drag a rectangle on the map to chart cold-cloud coverage inside
+          it, or pick a region above the chart. The coordinates above the chart show the area being measured.
+          Click the chart to jump to the corresponding satellite image.</p>
+        <p>Lower brightness temperatures generally indicate higher cloud tops and may suggest stronger
+          convection.</p>
+        <p><strong>−53°C (220 K):</strong> The coldest cloud tops.</p>
+        <p><strong>−43°C (230 K):</strong> A broader area of cold clouds.</p>
+        <p><strong>−33°C (240 K):</strong> The broadest cold-cloud coverage among the three thresholds.</p>
+      </div>
+    </section>
+
+    <section class="findings" aria-labelledby="findings-title">
+      <h2 id="findings-title">Key Findings</h2>
+      <p class="findings-note">Based on the default geographic region.</p>
+      <p>
+        <strong>01. Cloud coverage was not continuously increasing.</strong>
+        Cold-cloud coverage fluctuated throughout the 24 hours before landfall.
+      </p>
+      <p>
+        <strong>02. Different thresholds peaked at different times.</strong>
+        The −33°C coverage peaked around 21 hours before landfall, while the −53°C coverage peaked around
+        10 hours before landfall.
+      </p>
+      <p>
+        <strong>03. Location matters.</strong>
+        Select different geographic regions to explore how local cloud patterns differ from the overall trend.
+      </p>
+    </section>
+
+    <section class="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Data Sources &amp; Methodology</h2>
+      <div class="methods-grid">
         <div>
           <h3>Data Source</h3>
           <p>
-            NOAA GOES-16 ABI Band 13 (10.3 μm) infrared satellite
-            imagery from September 27–28, 2022, obtained through the
-            <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" rel="noopener noreferrer">NOAA GOES Open
-              Data Archive</a>.
+            NOAA GOES-16 ABI Band 13 (10.3 μm) infrared satellite imagery from September 27–28, 2022, obtained
+            through the
+            <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" rel="noopener noreferrer">NOAA GOES
+              Open Data Archive</a>.
             Hurricane track information is based on the
             <a href="https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf" target="_blank" rel="noopener noreferrer">NHC
               Hurricane Ian Report</a>.
           </p>
         </div>
-
         <div>
           <h3>Methodology</h3>
           <p>
-            Satellite data is divided into 0.5° × 0.5° geographic
-            tiles. Cold-cloud coverage is calculated by summing
-            pixel areas below −53.15°C, −43.15°C, and −33.15°C,
-            with adjustments for latitude. Temperature labels
-            are rounded to the nearest degree for readability. Where a selected region cuts through a tile,
-            the calculation weights that tile by the fraction inside the selection.
+            Satellite data is divided into 0.5° × 0.5° geographic tiles. Cold-cloud coverage is calculated by
+            summing pixel areas below −53.15°C, −43.15°C, and −33.15°C, with adjustments for latitude.
+            Temperature labels are rounded to the nearest degree for readability. Where a selected region cuts
+            through a tile, the calculation weights that tile by the fraction inside the selection.
+          </p>
+        </div>
+        <div>
+          <h3>Limitations</h3>
+          <p>
+            Cold-cloud coverage provides an indirect indicator of cloud structure and convection. It does not
+            directly measure hurricane intensity, wind speed, or potential damage.
           </p>
         </div>
       </div>
-
-      <p class="ian-limitations">
-        <strong>Limitations:</strong> Cold-cloud coverage provides
-        an indirect indicator of cloud structure and convection.
-        It does not directly measure hurricane intensity, wind
-        speed, or potential damage.
-      </p>
     </section>
 
-    <section class="ian-conclusion">
-      <h2>What Can We Learn from Hurricane Ian?</h2>
-
+    <section class="conclusion" aria-labelledby="conclusion-title">
+      <h2 id="conclusion-title">What Can We Learn from Hurricane Ian?</h2>
+      <p><strong>A hurricane's cloud structure tells more than a single story.</strong></p>
       <p>
-        <strong>A hurricane's cloud structure tells more than a single story.</strong>
+        In the default geographic region, the −33°C and −53°C cloud coverage peaked approximately 10.5 hours
+        apart. This reveals that broader cold-cloud coverage and the coldest cloud coverage did not evolve in
+        sync as Ian approached landfall.
       </p>
-
       <p>
-        In the full view, the −33°C and −53°C cloud coverage peaked about 10.5 hours apart:
-        Ian's broad cloud shield was shrinking at the same time its coldest core was growing.
-        Zooming into regions adds another layer. The core peaked and faded about 12 hours out,
-        while the clouds spreading over north Florida and Georgia kept growing until landfall.
+        By linking satellite imagery with quantitative data across time, temperature thresholds, and geographic
+        regions, our visualization reveals patterns that may be overlooked when examining satellite images alone.
       </p>
-
       <p>
-        By linking satellite imagery with quantitative data
-        across time, temperature thresholds, and geographic
-        regions, our visualization reveals patterns that
-        may be overlooked when examining satellite images alone.
-      </p>
-
-      <p>
-        <strong>
-          Understanding a hurricane's evolution requires
-          looking beyond a single image, moment, or measurement.
-        </strong>
+        <strong>Understanding a hurricane's evolution requires looking beyond a single image, moment, or
+          measurement.</strong>
       </p>
     </section>
 
     <section id="ian-video" class="ian-video" aria-labelledby="ian-video-title">
       <h2 id="ian-video-title">Video Walkthrough</h2>
-      <p>A two-minute tour of the visualization and what we found.
-        <a href="https://youtu.be/KaUOZrouwoE" target="_blank" rel="noopener noreferrer">Open on YouTube</a>.</p>
+      <p><a href="https://youtu.be/KaUOZrouwoE" target="_blank" rel="noopener noreferrer">Open it on YouTube</a>.</p>
       <div class="ian-video-frame">
         <iframe src="https://www.youtube-nocookie.com/embed/KaUOZrouwoE" title="Tracking Hurricane Ian video walkthrough"
           loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       </div>
     </section>
-
-    <!-- ===== Scripts (skip the d3 line if index.html already loads D3 v7) ===== -->
-    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-    <script src="ian-animation.js"></script>
   </main>
+
+  <footer class="credits">Hsin Yu Ho, Jay Ma, and Yi-Ning Wu · DSC 106 Final Project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="ian-animation.js"></script>
 </body>
 
 </html>
