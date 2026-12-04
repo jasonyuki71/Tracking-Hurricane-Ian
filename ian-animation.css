@@ -7,13 +7,13 @@
  */
 
 :root {
-  --ground: #342753b7;
+  --ground: #30123b;
   --ground-raised: #2a1638;
   --ink: #f2eefa;
   --ink-muted: #b9aecd;
   --ink-faint: #8c80a3;
   --rule: rgba(185, 174, 205, .22);
-  --landfall: #ff3b3b;
+  --landfall: #e75b38;
   --measure: #22d3ee;
 
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
