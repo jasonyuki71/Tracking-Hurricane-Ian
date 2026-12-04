@@ -22,8 +22,10 @@
     <canvas class="hero-image" aria-hidden="true"></canvas>
     <div class="hero-text">
       <h1>Tracking Hurricane Ian</h1>
-      <p class="hero-dek">24 Hours Before Landfall · September 27–28, 2022</p>
+      <p class="hero-dek">24 Hours Before Landfall</p>
+      <p class="hero-dek">  September 27–28, 2022</p>
       <p class="hero-byline">Hsin Yu Ho, Jay Ma, and Yi-Ning Wu</p>
+      <a class="hero-cta" href="#ian-anim">▶ Go to the weather desk</a>
     </div>
     <p class="hero-clock" aria-hidden="true">
       <span class="hero-tminus">T−24:00</span>
@@ -81,7 +83,7 @@
           <button type="button" class="ian-step-show">Show on the map</button>
         </article>
 
-        <article class="ian-step" data-hours="12.25" data-region="-85,23,-80,28" data-focus="all">
+        <article class="ian-step" data-hours="12.25" data-region="storm" data-focus="all">
           <h3>03. Explore Regional Differences</h3>
           <p>Select different areas on the satellite map. Do local cloud patterns follow the same trends as the
             overall region?</p>
@@ -127,6 +129,13 @@
               </div>
             </div>
 
+            <!-- Hurricane category for the current hour (NHC best track) -->
+            <div class="ian-category">
+              <div class="ian-category-title">Category</div>
+              <div class="ian-category-scale" role="img" aria-label="Category"></div>
+              <div class="ian-category-wind"></div>
+            </div>
+
             <div class="ian-readout"></div>
             <div class="ian-source"></div>
           </div>
@@ -143,6 +152,10 @@
             <button type="button" class="ian-select-region" aria-pressed="false">Select area</button>
           </div>
 
+          <!-- One button per hour, colored by hurricane category; click to jump the map -->
+          <div class="ian-hour-strip" role="group" aria-label="Jump to an hour before landfall"></div>
+          <div class="ian-hour-strip-ends"><span class="ian-hour-now" aria-live="polite">Showing T−24:00 · Tue 3:05 PM EDT</span><span>Landfall · Wed 3:05 PM EDT</span></div>
+
           <p class="ian-region-status" role="status" hidden></p>
           <svg class="ian-legend"></svg>
         </div>
@@ -151,13 +164,15 @@
           <h3 class="panel-title" id="ian-cloud-title">How Did Cold Cloud Coverage Change?</h3>
           <div class="ian-region-presets" role="group" aria-label="Region to measure">
             <button type="button" data-region="-90,18,-70,37" aria-pressed="true">Full view</button>
-            <button type="button" data-region="-85,23,-80,28" aria-pressed="false">Storm core</button>
+            <button type="button" data-region="storm" aria-pressed="false">Storm core</button>
             <button type="button" data-region="-86,30,-76,37" aria-pressed="false">North Florida &amp;
               Georgia</button>
           </div>
           <p class="ian-chart-region" aria-live="polite"></p>
+          <!-- Cold cloud area at the map's current minute; click a tile to highlight its line -->
+          <div class="ian-temp-tiles" aria-label="Cold cloud area at the current time"></div>
           <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
-          <svg class="ian-chart" viewBox="0 0 760 740" role="img"
+          <svg class="ian-chart" viewBox="0 0 860 740" role="img"
             aria-label="Cold cloud area by hours before landfall"></svg>
           <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
         </section>
@@ -172,6 +187,9 @@
           higher cloud tops.</p>
         <p><strong>Map symbols:</strong> The dashed white line shows Ian’s track; the white crosshair marks the
           estimated storm center; the red dot marks the Florida landfall location.</p>
+        <p><strong>Hurricane category:</strong> The category scale on the map and the colors of the hour buttons
+          show Ian's strength each hour, from the NHC best track (wind speeds between its 6-hour fixes are
+          estimated in a straight line).</p>
         <p><strong>Imagery label:</strong> The percentage shows how much of the current view uses one-minute
           imagery focused on the storm. The rest uses five-minute imagery from the broader continental U.S. scan
           (CONUS).</p>

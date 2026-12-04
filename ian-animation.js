@@ -31,20 +31,29 @@
   const fullRegion = [viewWest, viewSouth, B.lonMax, B.latMax];
   let chartRegion = fullRegion;
   let updateChartRegion = () => { };
-  const sameRegion = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  // "Storm core" is not a fixed box: it is a 5° × 5° square that follows Ian's center every minute.
+  // It is written data-region="storm" in the page and handled as this marker everywhere a region goes.
+  const STORM_CORE = ['storm'];
+  const CORE_HALF = 2.5;   // degrees from the center to each side of the box
+  const parseRegion = (text) => (text.trim() === 'storm' ? STORM_CORE : text.split(',').map(Number));
+  const sameRegion = (a, b) => a === b
+    || (a.length === 4 && b.length === 4 && a.every((v, i) => Math.abs(v - b[i]) < 1e-6));
   // Which threshold line the chart emphasizes: a kelvin value, or 'all'.
   let seriesFocus = 'all';
   let applySeriesFocus = () => { };
   function setSeriesFocus(focus) {
     seriesFocus = focus;
     applySeriesFocus(focus);
+    document.dispatchEvent(new CustomEvent('ian:focus', { detail: { focus } }));
   }
+  // Lets other page parts (the temperature tiles) emphasize one threshold line.
+  document.addEventListener('ian:set-focus', (event) => setSeriesFocus(event.detail.focus));
   function setChartRegion(bounds, focus = 'all') {
     chartRegion = bounds;
     updateChartRegion(bounds);
     setSeriesFocus(focus);
     root.querySelectorAll('.ian-region-presets button').forEach((button) => {
-      const preset = button.dataset.region.split(',').map(Number);
+      const preset = parseRegion(button.dataset.region);
       button.setAttribute('aria-pressed', String(sameRegion(preset, bounds)));
     });
     draw();
@@ -81,6 +90,24 @@
     const a = trackPts[i - 1], b = trackPts[i], u = (ms - a.t) / (b.t - a.t);
     return [a.xy[0] + u * (b.xy[0] - a.xy[0]), a.xy[1] + u * (b.xy[1] - a.xy[1])];
   }
+  // Storm center in lon/lat, and the storm-core box around it, for frame i (same time as the map marker).
+  const trackLL = track.map((d) => ({ t: Date.parse(d.t), lon: d.lon, lat: d.lat }));
+  function stormLonLat(ms) {
+    const i = bisectT(trackLL, ms);
+    if (i <= 0) return [trackLL[0].lon, trackLL[0].lat];
+    if (i >= trackLL.length) return [trackLL[trackLL.length - 1].lon, trackLL[trackLL.length - 1].lat];
+    const a = trackLL[i - 1], b = trackLL[i], u = (ms - a.t) / (b.t - a.t);
+    return [a.lon + u * (b.lon - a.lon), a.lat + u * (b.lat - a.lat)];
+  }
+  function coreBoundsAt(i) {
+    const [lon, lat] = stormLonLat(centerMs[i] + markerLeadMs);
+    return [lon - CORE_HALF, lat - CORE_HALF, lon + CORE_HALF, lat + CORE_HALF];
+  }
+  // Everywhere the moving box goes during the 24 hours (what the map zooms to for "Storm core")
+  const coreExtent = frames.reduce((ext, _, i) => {
+    const [w, s, e, n] = coreBoundsAt(i);
+    return [Math.min(ext[0], w), Math.min(ext[1], s), Math.max(ext[2], e), Math.max(ext[3], n)];
+  }, [Infinity, Infinity, -Infinity, -Infinity]);
 
   // ---------- DOM ----------
   const stage = $('.ian-stage');
@@ -201,7 +228,7 @@
 
     // Outline of the area the chart is measuring (hidden for the full view)
     if (measureBox && !sameRegion(chartRegion, fullRegion)) {
-      const [west, south, east, north] = chartRegion;
+      const [west, south, east, north] = chartRegion === STORM_CORE ? coreBoundsAt(curIndex) : chartRegion;
       const [x0, y0] = projection([west, north]);
       const [x1, y1] = projection([east, south]);
       c.setLineDash([6 * px, 4 * px]);
@@ -397,10 +424,10 @@
     if (!sameRegion(bounds, chartRegion)) setChartRegion(isFull ? fullRegion : bounds, focus);
     else setSeriesFocus(focus);
     if (isFull) zt().call(zoom.transform, d3.zoomIdentity);
-    else zoomToRegion(bounds);
+    else zoomToRegion(bounds === STORM_CORE ? coreExtent : bounds);
   }
   root.querySelectorAll('.ian-region-presets button').forEach((button) => {
-    button.addEventListener('click', () => applyRegion(button.dataset.region.split(',').map(Number)));
+    button.addEventListener('click', () => applyRegion(parseRegion(button.dataset.region)));
   });
 
   $('.ian-zoom-eye').addEventListener('click', () => {
@@ -456,7 +483,7 @@
   // ---------- Story: scroll-driven steps, plus stops when Play reaches them ----------
   const storySteps = [...document.querySelectorAll('.ian-step')];
   const frameNearest = (hours) => d3.leastIndex(frames, (f) => Math.abs(f.h - hours));
-  const stepRegion = (el) => el.dataset.region.split(',').map(Number);
+  const stepRegion = (el) => parseRegion(el.dataset.region);
   const stepFocus = (el) => (el.dataset.focus === 'all' ? 'all' : +el.dataset.focus);
   // Steps that measure the full view double as stops during playback (region jumps mid-play would be jarring).
   const playStops = storySteps
@@ -550,7 +577,7 @@
     }
 
     const svg = d3.select(chart);
-    const left = 80, right = 672, top = 64, bottom = 624;
+    const left = 80, right = 772, top = 64, bottom = 624;
     const x = d3.scaleLinear().domain(d3.extent(frames, ({ h }) => h).reverse()).range([left, right]);
     const y = d3.scaleLinear().range([bottom, top]);
     const fmtArea = (v) => v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1e3)}k`;
@@ -609,7 +636,7 @@
       endLabel.append('text').attr('x', 19).attr('dy', '0.35em').text(name);
       const label = document.createElement('li');
       label.style.setProperty('--series-color', stroke);
-      label.textContent = name; $('.ian-chart-legend').append(label);
+      label.textContent = `${name} (${Math.round(kelvin)} K)`; $('.ian-chart-legend').append(label);
       return { index, stroke, name, line, casing, path, endLabel, label };
     });
     // Story steps can emphasize one threshold; the others fade back.
@@ -679,7 +706,8 @@
     let currentPoints = [];
     const formatBound = (value, positive, negative) =>
       `${Math.abs(value).toFixed(2)}°${value < 0 ? negative : positive}`;
-    updateChartRegion = ([west, south, east, north]) => {
+    // 0.5° tiles inside a box, each weighted by the fraction of it the box covers
+    function tilesFor([west, south, east, north]) {
       const tiles = [];
       for (let row = 0; row < rows; row++) {
         const tileNorth = B.latMax - row * tileSize;
@@ -691,17 +719,30 @@
           if (width > 0) tiles.push([row * columns + column, width * height / (tileSize ** 2)]);
         }
       }
-      const points = frames.map((frame, index) => ({
-        hours: frame.h,
-        areas: thresholds.map((_, thresholdIndex) => {
-          if (frame.src === 'missing') return NaN;
-          const offset = (index * thresholds.length + thresholdIndex) * tileCount;
-          let total = 0;
-          for (const [tile, weight] of tiles) total += regionalAreas[offset + tile] * weight;
-          return total;
-        }),
-      }));
+      return tiles;
+    }
+    updateChartRegion = (bounds) => {
+      const follow = bounds === STORM_CORE;
+      const fixedTiles = follow ? null : tilesFor(bounds);
+      const points = frames.map((frame, index) => {
+        // Storm core: the box moves with Ian, so its tiles change every frame
+        const tiles = fixedTiles || tilesFor(coreBoundsAt(index));
+        return {
+          hours: frame.h,
+          areas: thresholds.map((_, thresholdIndex) => {
+            if (frame.src === 'missing') return NaN;
+            const offset = (index * thresholds.length + thresholdIndex) * tileCount;
+            let total = 0;
+            for (const [tile, weight] of tiles) total += regionalAreas[offset + tile] * weight;
+            return total;
+          }),
+        };
+      });
       currentPoints = points;
+      // Share the measured region's areas with other page parts (the temperature tiles).
+      document.dispatchEvent(new CustomEvent('ian:chart-data', {
+        detail: { points, thresholds, colors: series.map((s) => s.stroke), names: series.map((s) => s.name), focus: seriesFocus },
+      }));
       // 12% headroom so the peak labels and bracket never sit on the lines
       y.domain([0, 1.12 * (d3.max(points, ({ areas }) => d3.max(areas)) || 1)]).nice();
       grid.call(d3.axisLeft(y).ticks(5).tickSize(left - right).tickFormat(''));
@@ -721,9 +762,14 @@
       ends.forEach(({ s, y: ly }) => s.endLabel.attr('transform', `translate(${right + 8},${ly})`));
 
       drawAnnotations(points);
-      $('.ian-chart-region').textContent = 'Measuring: ' +
-        `${formatBound(south, 'N', 'S')}–${formatBound(north, 'N', 'S')}, ` +
-        `${formatBound(west, 'E', 'W')}–${formatBound(east, 'E', 'W')}`;
+      if (follow) {
+        $('.ian-chart-region').textContent = 'Measuring: a 5° × 5° box that follows Ian\'s center';
+      } else {
+        const [west, south, east, north] = bounds;
+        $('.ian-chart-region').textContent = 'Measuring: ' +
+          `${formatBound(south, 'N', 'S')}–${formatBound(north, 'N', 'S')}, ` +
+          `${formatBound(west, 'E', 'W')}–${formatBound(east, 'E', 'W')}`;
+      }
     };
     updateChartRegion(chartRegion);
 
@@ -795,3 +841,153 @@
   if (status) status.textContent = 'Could not load the satellite animation.';
   console.error(error);
 });
+
+// ---------- Extras: temperature tiles, hour strip, and hurricane category scale.
+// Works alongside ian-animation.js through its page events:
+//   listens  'ian:frame'       {index, hoursBeforeLandfall}  current map frame
+//   listens  'ian:chart-data'  {points, colors, names, thresholds, focus}  measured region's areas
+//   listens  'ian:focus'       {focus}  which threshold the chart emphasizes ('all' or kelvin)
+//   sends    'ian:seek-hours'  {hours}  jump the map (hour strip)
+//   sends    'ian:set-focus'   {focus}  emphasize one threshold (tiles)
+(() => {
+  // NHC best track for Ian (AL092022), interpolated to each hour from T−24 h (index 0) to landfall (index 24).
+  // [max wind mph, pressure mb, Saffir-Simpson category]
+  const STORM = [
+    [120, 950, 3], [120, 950, 3], [120, 949, 3], [120, 948, 3], [120, 948, 3], [120, 947, 3], [125, 950, 3],
+    [125, 952, 3], [130, 950, 4], [130, 948, 4], [140, 947, 4], [140, 945, 4], [145, 944, 4], [145, 942, 4],
+    [150, 941, 4], [155, 940, 4], [155, 938, 4], [160, 937, 5], [160, 937, 5], [160, 937, 5], [155, 938, 4],
+    [155, 938, 4], [155, 938, 4], [155, 938, 4], [150, 941, 4],
+  ];
+  const CAT_COLORS = ['#f2c14e', '#f39c2e', '#ec7a2a', '#d9432b', '#a3122c'];
+  const stormAt = (hours) => STORM[24 - Math.max(0, Math.min(24, Math.round(hours)))];
+
+  let frameIndex = 0;
+  let hoursNow = 24;
+  let chart = null;            // last 'ian:chart-data' detail
+  let focus = 'all';
+
+  // ---------- Hour strip ----------
+  const strip = document.querySelector('.ian-hour-strip');
+  const hourButtons = [];
+  if (strip) {
+    for (let h = 24; h >= 0; h--) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = h;
+      const [mph, , cat] = stormAt(h);
+      button.style.setProperty('--cat-color', CAT_COLORS[cat - 1]);
+      button.setAttribute('aria-label', h === 0
+        ? `Landfall, Category ${cat}, ${mph} mph`
+        : `${h} hours before landfall, Category ${cat}, ${mph} mph`);
+      button.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('ian:seek-hours', { detail: { hours: h } }));
+      });
+      strip.append(button);
+      hourButtons.push({ h, button });
+    }
+  }
+
+  // ---------- Category scale (on the map) ----------
+  const scale = document.querySelector('.ian-category-scale');
+  const catChips = [];
+  if (scale) {
+    CAT_COLORS.forEach((color, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'ian-cat-chip';
+      chip.textContent = i + 1;
+      chip.style.setProperty('--cat-color', color);
+      scale.append(chip);
+      catChips.push(chip);
+    });
+  }
+  const catLabel = document.querySelector('.ian-category-wind');
+
+  // ---------- Temperature tiles ----------
+  const tileBox = document.querySelector('.ian-temp-tiles');
+  let tiles = [];
+  function buildTiles() {
+    if (!tileBox || tiles.length || !chart) return;
+    tiles = chart.thresholds.map((kelvin, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ian-temp-tile';
+      button.style.setProperty('--series-color', chart.colors[i]);
+      button.innerHTML = '<span class="tile-name"><span class="tile-swatch"></span><span class="tile-label"></span></span>'
+        + '<span class="tile-value"><span class="tile-number"></span><span class="tile-unit"> km²</span></span>'
+        + '<span class="tile-delta"></span>';
+      button.querySelector('.tile-label').textContent = chart.names[i];
+      button.title = `Highlight the ${chart.names[i]} line (click again to show all)`;
+      button.addEventListener('click', () => {
+        const next = focus === kelvin ? 'all' : kelvin;
+        document.dispatchEvent(new CustomEvent('ian:set-focus', { detail: { focus: next } }));
+      });
+      tileBox.append(button);
+      return { kelvin, button, value: button.querySelector('.tile-number'), delta: button.querySelector('.tile-delta') };
+    });
+  }
+
+  const fmtArea = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1e3)}k`);
+  const fmtDelta = (d) => `${d >= 0 ? '▲ +' : '▼ −'}${Math.round(Math.abs(d) / 1e3)}k in the last hour`;
+
+  function renderTiles() {
+    if (!chart) return;
+    buildTiles();
+    const now = chart.points[frameIndex];
+    const before = chart.points[frameIndex - 60];      // frames are one minute apart
+    tiles.forEach((t, i) => {
+      const v = now ? now.areas[i] : NaN;
+      t.value.textContent = Number.isFinite(v) ? fmtArea(v) : '—';
+      const b = before ? before.areas[i] : NaN;
+      t.delta.textContent = Number.isFinite(v) && Number.isFinite(b) ? fmtDelta(v - b) : 'Start of the window';
+      const on = focus === 'all' || focus === t.kelvin;
+      t.button.classList.toggle('is-dim', !on);
+      t.button.setAttribute('aria-pressed', String(focus === t.kelvin));
+    });
+  }
+
+  // Label under the strip: the exact time the map is showing.
+  const nowLabel = document.querySelector('.ian-hour-now');
+  const fmtWeekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' });
+  const fmtClock = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  });
+  const fmtDay = { format: (d) => `${fmtWeekday.format(d)} ${fmtClock.format(d)}` };
+  let frameTime = null;
+
+  function renderTime() {
+    if (nowLabel && frameTime) {
+      const mins = Math.max(0, Math.round(hoursNow * 60));
+      const clock = mins === 0 ? 'Landfall'
+        : `T−${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+      nowLabel.textContent = `Showing ${clock} · ${fmtDay.format(new Date(frameTime))}`;
+    }
+    const current = Math.max(0, Math.min(24, Math.round(hoursNow)));
+    hourButtons.forEach(({ h, button }) => {
+      const on = h === current;
+      button.classList.toggle('is-current', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+    const [mph, , cat] = stormAt(hoursNow);
+    catChips.forEach((chip, i) => chip.classList.toggle('is-current', i + 1 === cat));
+    if (scale) scale.setAttribute('aria-label', `Category ${cat}`);
+    if (catLabel) catLabel.textContent = `${mph} mph`;
+  }
+
+  document.addEventListener('ian:frame', (event) => {
+    frameIndex = event.detail.index;
+    hoursNow = event.detail.hoursBeforeLandfall;
+    frameTime = event.detail.time;
+    renderTime();
+    renderTiles();
+  });
+  document.addEventListener('ian:chart-data', (event) => {
+    chart = event.detail;
+    focus = event.detail.focus;
+    renderTiles();
+  });
+  document.addEventListener('ian:focus', (event) => {
+    focus = event.detail.focus;
+    renderTiles();
+  });
+  renderTime();
+})();
