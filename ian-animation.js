@@ -816,7 +816,7 @@
         g.append('line').attr('class', 'spark-marker').attr('x1', sx(cat5)).attr('x2', sx(cat5))
           .attr('y1', m.t - 14).attr('y2', H2 - m.b);
         g.append('text').attr('class', 'spark-label').attr('x', sx(cat5) + 5).attr('y', m.t - 4).text('Category 5');
-        g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k33))
+        g.append('path').attr('class', 'spark-line').attr('pathLength', 1).attr('stroke', colorOf(k33))
           .attr('d', line(full, sy, (p) => p.areas[k33]));
         const pk = peakOf(full, k33);
         dot(g, sx(pk.hours), sy(pk.areas[k33]), colorOf(k33), '1.21M km²');
@@ -829,9 +829,9 @@
         const g = d3.select(this);
         const sy = d3.scaleLinear().domain([0, 1.25 * peakOf(full, k33).areas[k33]]).range([H2 - m.b, m.t]);
         timeAxis(g);
-        g.append('path').attr('class', 'spark-line is-faint').attr('stroke', colorOf(k33))
+        g.append('path').attr('class', 'spark-line is-faint').attr('pathLength', 1).attr('stroke', colorOf(k33))
           .attr('d', line(full, sy, (p) => p.areas[k33]));
-        g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k53))
+        g.append('path').attr('class', 'spark-line').attr('pathLength', 1).attr('stroke', colorOf(k53))
           .attr('d', line(full, sy, (p) => p.areas[k53]));
         const p33 = peakOf(full, k33), p53 = peakOf(full, k53);
         const yb = m.t - 10;
@@ -862,7 +862,7 @@
           const A = boxArea(c.bounds);
           const share = (p) => Math.min(1, p.areas[k53] / A);
           const op = [1, 0.7, 0.45][i] ?? 0.45;
-          g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k53)).attr('stroke-opacity', op)
+          g.append('path').attr('class', 'spark-line').attr('pathLength', 1).attr('stroke', colorOf(k53)).attr('stroke-opacity', op).style('--d', i)
             .attr('d', line(pts, sy, share));
           const first = pts.find((p) => share(p) > 0.5);
           if (first) {
@@ -1079,4 +1079,65 @@
     renderTiles();
   });
   renderTime();
+})();
+
+// ---------- Lower page: text and charts ease in as they scroll into view ----------
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js-reveal');
+
+  // Each group's children come in one after another (--i staggers the delay).
+  const groups = [
+    '.ian-reading > div > h2, .ian-reading > div > .reading-intro',
+    '.key-list > div',
+    '.ian-reading .reading-note',
+    '.threshold-nest > li',
+    '.findings > h2',
+    '.finding-grid > .finding',
+    '.findings-note',
+    '.conclusion > h2, .conclusion-lead, .conclusion-body > p, .conclusion-close',
+    '.methods > h2',
+    '.pipeline > li',
+    '.methods-grid > div',
+    '.references',
+    '.ian-video > *',
+  ];
+  const targets = [];
+  groups.forEach((sel) => {
+    // Restart the stagger per parent so side-by-side columns move together.
+    const seen = new Map();
+    document.querySelectorAll(sel).forEach((el) => {
+      const n = seen.get(el.parentElement) ?? 0;
+      seen.set(el.parentElement, n + 1);
+      el.classList.add('rv');
+      el.style.setProperty('--i', Math.min(n, 6));
+      targets.push(el);
+    });
+  });
+
+  // The pipeline numbers count up once.
+  const countUp = (el) => {
+    const end = Number(el.textContent.replace(/,/g, ''));
+    if (!Number.isFinite(end) || end < 10) return;
+    const t0 = performance.now(), dur = 1200;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add('is-in');
+      const num = el.querySelector('.pipe-num');
+      if (num) countUp(num);
+      io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+  targets.forEach((el) => io.observe(el));
 })();
