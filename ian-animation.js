@@ -82,6 +82,13 @@
 
   const trackPts = track.map((d) => ({ t: Date.parse(d.t), xy: projection([d.lon, d.lat]) }));
   const landfallXY = projection([landfall.lon, landfall.lat]);
+  const cityPoints = Array.from(root.querySelectorAll('.ian-region-presets .is-city'), (button) => {
+    const bounds = parseRegion(button.dataset.region);
+    const [west, south, east, north] = bounds;
+    const lon = (west + east) / 2;
+    const lat = (south + north) / 2;
+    return { name: button.textContent.trim(), bounds, lon, lat, xy: projection([lon, lat]), points: null };
+  });
   const bisectT = d3.bisector((d) => d.t).right;
   function stormXY(ms) {
     const i = bisectT(trackPts, ms);
@@ -121,6 +128,8 @@
   const tminus = $('.ian-tminus');
   const srcBadge = $('.ian-source');
   const readout = $('.ian-readout');
+  const cityTooltip = $('.ian-city-tooltip');
+  let hoveredCity;
   const loading = $('.ian-loading');
   slider.min = 0; slider.max = N - 1; slider.step = 1; slider.value = 0;
 
@@ -134,7 +143,11 @@
 
   const zoom = d3.zoom()
     .scaleExtent([1, 16])
-    .on('zoom', (e) => { t = e.transform; draw(); });
+    .on('zoom', (e) => {
+      t = e.transform;
+      showCityTooltip();
+      draw();
+    });
   const canvasSel = d3.select(canvas).call(zoom).on('dblclick.zoom', null);
 
   const regionButton = $('.ian-select-region');
@@ -146,6 +159,7 @@
     regionOverlay.attr('hidden', active ? null : '');
     regionStatus.hidden = !active;
     if (active) {
+      showCityTooltip();
       canvasSel.interrupt();
       regionStatus.textContent = 'Drag across the map to select an area. Press Escape to cancel.';
     }
@@ -184,6 +198,7 @@
   });
 
   function resize() {
+    showCityTooltip();
     dpr = window.devicePixelRatio || 1;
     cssW = stage.clientWidth;
     cssH = cssW * viewHeight / viewWidth;
@@ -203,7 +218,7 @@
 
   // Paints the satellite frame and map overlays onto a 2D context.
   // s = CSS pixels per image pixel; (ox, oy) = device-pixel offset of the image origin.
-  function paintScene(c, s, ox, oy, d, { measureBox = true, smooth = true } = {}) {
+  function paintScene(c, s, ox, oy, d, { measureBox = true, showCities = true, smooth = true } = {}) {
     c.setTransform(d * s, 0, 0, d * s, ox, oy);
     c.imageSmoothingEnabled = smooth;
     if (video.readyState >= 2) c.drawImage(video, 0, 0, W, H);
@@ -225,6 +240,18 @@
     // landfall marker
     c.fillStyle = '#ff3b3b';
     c.beginPath(); c.arc(landfallXY[0], landfallXY[1], 4 * px, 0, 2 * Math.PI); c.fill();
+
+    if (showCities) {
+      c.fillStyle = '#8b1a25';
+      c.strokeStyle = '#fff';
+      c.lineWidth = px;
+      for (const { xy: [x, y] } of cityPoints) {
+        c.beginPath();
+        c.arc(x, y, 3.5 * px, 0, 2 * Math.PI);
+        c.fill();
+        c.stroke();
+      }
+    }
 
     // Outline of the area the chart is measuring (hidden for the full view)
     if (measureBox && !sameRegion(chartRegion, fullRegion)) {
@@ -278,7 +305,7 @@
     const s = Math.max(hw / W, hh / H) * 1.25;
     const ox = Math.min(0, Math.max(hw - W * s, hw * 0.64 - heroFocus[0] * s));
     const oy = Math.min(0, Math.max(hh - H * s, hh * 0.45 - heroFocus[1] * s));
-    paintScene(heroCtx, s, ox * d, oy * d, d, { measureBox: false });
+    paintScene(heroCtx, s, ox * d, oy * d, d, { measureBox: false, showCities: false });
   }
   if (heroCanvas) {
     new ResizeObserver(drawHero).observe(heroCanvas);
@@ -304,6 +331,7 @@
     const d = new Date(frameMs[i]);
     timeUTC.textContent = fmtUTC(d);
     timeLocal.textContent = fmtLocal.format(d);
+    if (hoveredCity) showCityTooltip(hoveredCity);
     const mins = Math.max(0, Math.round(f.h * 60));
     const clock = `T−${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
     tminus.textContent = f.h >= 0 ? `${clock} to landfall` : 'Landfall';
@@ -440,16 +468,51 @@
     zt().call(zoom.transform, zoom.constrain()(target, viewport, viewport));
   });
 
+  const formatCityArea = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  function showCityTooltip(city) {
+    hoveredCity = city;
+    cityTooltip.hidden = !city;
+    if (!city) return;
+
+    const areas = city.points?.[curIndex].areas;
+    const coverage = areas?.some(Number.isFinite)
+      ? areas.map((area, i) => `Below ${Math.round(meta.thresholds[i] - 273.15)}°C: ${formatCityArea.format(area)} km²`)
+      : [city.points ? 'No cloud data for this minute' : 'Cloud coverage unavailable'];
+    cityTooltip.textContent = [
+      `${city.name} · ${city.lat.toFixed(2)}°N, ${Math.abs(city.lon).toFixed(2)}°W`,
+      ...coverage,
+    ].join('\n');
+    const [x, y] = t.apply([(city.xy[0] - imageLeft) * base, city.xy[1] * base]);
+    const left = Math.max(4, Math.min(x - cityTooltip.offsetWidth / 2, cssW - cityTooltip.offsetWidth - 4));
+    const above = y - cityTooltip.offsetHeight - 8;
+    cityTooltip.style.left = `${left}px`;
+    cityTooltip.style.top = `${above >= 4 ? above : Math.min(y + 8, cssH - cityTooltip.offsetHeight - 4)}px`;
+  }
+
   // ---------- Hover lat/lon readout ----------
   canvasSel.on('pointermove', (e) => {
-    const [mx, my] = t.invert(d3.pointer(e));
+    const [pointerX, pointerY] = d3.pointer(e);
+    const [mx, my] = t.invert([pointerX, pointerY]);
     const ix = imageLeft + mx / base, iy = my / base;
+    let closestDistance = 9 / (base * t.k);
+    let city;
+    for (const point of cityPoints) {
+      const [x, y] = point.xy;
+      const distance = Math.hypot(x - ix, y - iy);
+      if (distance > closestDistance) continue;
+      closestDistance = distance;
+      city = point;
+    }
+    if (city !== hoveredCity) showCityTooltip(city);
     if (ix < imageLeft || iy < 0 || ix > W || iy > viewHeight) { readout.textContent = ''; return; }
     const lon = B.lonMin + (ix / W) * (B.lonMax - B.lonMin);
     const lat = B.latMax - (iy / H) * (B.latMax - B.latMin);
     readout.textContent = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ` +
       `${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
-  }).on('pointerleave', () => { readout.textContent = ''; });
+  }).on('pointerleave', () => {
+    readout.textContent = '';
+    showCityTooltip();
+  });
 
   // ---------- Color legend ----------
   (function legend() {
@@ -741,8 +804,12 @@
         };
       });
     }
+    for (const city of cityPoints) city.points = pointsFor(city.bounds);
+    if (hoveredCity) showCityTooltip(hoveredCity);
+
     updateChartRegion = (bounds) => {
-      const points = pointsFor(bounds);
+      const city = cityPoints.find((city) => sameRegion(city.bounds, bounds));
+      const points = city?.points ?? pointsFor(bounds);
       currentPoints = points;
       // Share the measured region's areas with other page parts (the temperature tiles).
       document.dispatchEvent(new CustomEvent('ian:chart-data', {
@@ -854,11 +921,8 @@
         const R = 6371;
         const boxArea = ([w, s0, e, n]) => R * R * (e - w) * Math.PI / 180
           * (Math.sin(n * Math.PI / 180) - Math.sin(s0 * Math.PI / 180));
-        const cities = [...document.querySelectorAll('.ian-region-presets .is-city')].map((b) => ({
-          name: b.textContent.replace(/–.*/, ''), bounds: b.dataset.region.split(',').map(Number),
-        }));
-        cities.forEach((c, i) => {
-          const pts = pointsFor(c.bounds);
+        cityPoints.forEach((c, i) => {
+          const pts = c.points;
           const A = boxArea(c.bounds);
           const share = (p) => Math.min(1, p.areas[k53] / A);
           const op = [1, 0.7, 0.45][i] ?? 0.45;
