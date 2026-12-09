@@ -24,6 +24,8 @@
       <h1>Tracking Hurricane Ian</h1>
       <p class="hero-dek">24 Hours Before Landfall</p>
       <p class="hero-dek">  September 27–28, 2022</p>
+      <p class="hero-hook">The night before it hit Florida, Hurricane Ian grew from Category 3 to Category 5 in
+        about 13 hours. Over the same hours, the cloud shield you see on satellite shrank by almost a third.</p>
       <p class="hero-byline">Hsin Yu Ho, Jay Ma, and Yi-Ning Wu</p>
       <a class="hero-cta" href="#ian-anim">▶ Go to the weather desk</a>
     </div>
@@ -51,9 +53,13 @@
         examine how the cloud structure of a major hurricane evolves as it approaches populated coastal areas.
       </p>
       <p>
-        However, observing satellite images alone makes it difficult to determine whether cold-cloud coverage
-        is expanding, shrinking, or shifting across regions. Our project investigates whether these changes
-        follow a consistent pattern before landfall or vary depending on location and cloud-top temperature.
+        On satellite, a bigger patch of cold, bright cloud looks like a bigger, stronger storm. Ian broke that
+        rule. Its cloud shield was largest the evening before landfall, when it was a Category 3, and had shrunk
+        by about 30% by the time it peaked as a Category 5 the next morning.
+      </p>
+      <p>
+        Our project investigates whether these changes follow a consistent pattern before landfall or vary
+        depending on location and cloud-top temperature, and how they line up with the storm's strength.
       </p>
       <p class="lede-links"><a href="#ian-video">Watch the video walkthrough</a></p>
     </section>
@@ -66,29 +72,49 @@
       <div class="ian-steps">
         <div class="ian-steps-intro">
           <h2>Explore the Final 24 Hours</h2>
-          <p>Scroll through these three steps to discover how Hurricane Ian's cloud structure changed before
+          <p>Scroll through these six steps to discover how Hurricane Ian's cloud structure changed before
             landfall. The map and chart follow along.</p>
         </div>
 
         <article class="ian-step" data-hours="20.55" data-region="-90,18,-70,37" data-focus="240">
-          <h3>01. Observe the Early Peak</h3>
-          <p>Around 21 hours before landfall, notice the peak in −33°C cloud coverage and observe the
-            corresponding satellite image.</p>
+          <h3>01. The Biggest Shield</h3>
+          <p>6:32 p.m., September 27. Clouds colder than −33°C cover 1.21 million km², the most all day. Ian is a
+            Category 3 with 120 mph winds. Notice how far the shield reaches north of Florida.</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
+
+        <article class="ian-step" data-hours="12.25" data-region="storm" data-focus="220">
+          <h3>02. Overnight, the Core Erupts</h3>
+          <p>Now we measure only the box that follows Ian's eye. After dark, the coldest clouds near the eye grow by
+            half, peaking at 2:50 a.m. Hurricanes often flare up near the core at night; Ian is doing exactly that.</p>
           <button type="button" class="ian-step-show">Show on the map</button>
         </article>
 
         <article class="ian-step" data-hours="10.07" data-region="-90,18,-70,37" data-focus="220">
-          <h3>02. Compare the Coldest Clouds</h3>
-          <p>Now around 10 hours before landfall. How does the −53°C coverage compare with its earlier values?</p>
+          <h3>03. The Coldest Clouds Peak</h3>
+          <p>5:01 a.m. Across the whole view, the −53°C clouds peak at 426,000 km², 10.5 hours after the broad
+            shield did. The −33°C shield is now 30% smaller than at sunset.</p>
           <button type="button" class="ian-step-show">Show on the map</button>
         </article>
 
-        <article class="ian-step" data-hours="12.25" data-region="storm" data-focus="all">
-          <h3>03. Explore Regional Differences</h3>
-          <p>Select different areas on the satellite map. Do local cloud patterns follow the same trends as the
-            overall region?</p>
-          <p class="ian-step-note">The chart now measures only the storm core. Try the other region buttons, or
-            choose Select area and draw your own box.</p>
+        <article class="ian-step" data-hours="7.1" data-region="-90,18,-70,37" data-focus="all">
+          <h3>04. Strongest Storm, Shrinking Clouds</h3>
+          <p>8 a.m. Ian reaches Category 5, 160 mph, its peak. Yet every line on the chart is already falling. The
+            size of the cold clouds is not a wind-speed meter.</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
+
+        <article class="ian-step" data-hours="3.8" data-region="-81.88,28.04,-80.88,29.04" data-focus="220">
+          <h3>05. The Coldest Clouds Reach Orlando</h3>
+          <p>Now we measure a 1° box around Orlando. More than half of it is covered by −53°C clouds only from
+            11:15 a.m., about four hours before landfall and eight hours after Tampa.</p>
+          <button type="button" class="ian-step-show">Show on the map</button>
+        </article>
+
+        <article class="ian-step" data-hours="0" data-region="-90,18,-70,37" data-focus="all">
+          <h3>06. Your Turn</h3>
+          <p>Ian comes ashore at 3:05 p.m. as a Category 4. Pick a city above the chart, or choose Select area and
+            draw a box over a place you know, to see when the coldest clouds passed over it.</p>
           <button type="button" class="ian-step-show">Show on the map</button>
         </article>
       </div>
@@ -108,6 +134,7 @@
               <div class="ian-tminus"></div>
               <div class="ian-time-utc"></div>
               <div class="ian-time-local"></div>
+              <div class="ian-hud-cat"></div>
             </div>
 
             <div class="ian-zoom-btns">
@@ -129,20 +156,20 @@
               </div>
             </div>
 
-            <!-- Hurricane category for the current hour (NHC best track) -->
-            <div class="ian-category">
-              <div class="ian-category-title">Category</div>
-              <div class="ian-category-scale" role="img" aria-label="Category"></div>
-              <div class="ian-category-wind"></div>
-            </div>
-
             <div class="ian-readout"></div>
             <div class="ian-source"></div>
           </div>
 
+          <!-- Timeline: hurricane category by hour (NHC best track) sits directly on the time slider.
+               Click the band to jump to that hour. -->
+          <div class="ian-timeline">
+            <div class="ian-cat-band" aria-hidden="true"></div>
+            <input class="ian-slider" type="range" aria-label="Time before landfall" />
+            <div class="ian-hour-strip-ends"><span>T−24 h</span><span class="ian-hour-now" aria-live="polite">Showing T−24:00 · Tue 3:05 PM EDT</span><span>Landfall</span></div>
+          </div>
+
           <div class="ian-controls">
             <button type="button" class="ian-play" aria-pressed="false">▶ Play</button>
-            <input class="ian-slider" type="range" aria-label="Time before landfall" />
             <select class="ian-speed" aria-label="Playback speed">
               <option value="0.5">15 min / s</option>
               <option value="1" selected>30 min / s</option>
@@ -151,10 +178,6 @@
             </select>
             <button type="button" class="ian-select-region" aria-pressed="false">Select area</button>
           </div>
-
-          <!-- One button per hour, colored by hurricane category; click to jump the map -->
-          <div class="ian-hour-strip" role="group" aria-label="Jump to an hour before landfall"></div>
-          <div class="ian-hour-strip-ends"><span class="ian-hour-now" aria-live="polite">Showing T−24:00 · Tue 3:05 PM EDT</span><span>Landfall · Wed 3:05 PM EDT</span></div>
 
           <p class="ian-region-status" role="status" hidden></p>
           <svg class="ian-legend"></svg>
@@ -165,14 +188,16 @@
           <div class="ian-region-presets" role="group" aria-label="Region to measure">
             <button type="button" data-region="-90,18,-70,37" aria-pressed="true">Full view</button>
             <button type="button" data-region="storm" aria-pressed="false">Storm core</button>
-            <button type="button" data-region="-86,30,-76,37" aria-pressed="false">North Florida &amp;
-              Georgia</button>
+            <span class="ian-preset-label">Cities</span>
+            <button type="button" class="is-city" data-region="-82.37,26.14,-81.37,27.14" aria-pressed="false">Fort Myers</button>
+            <button type="button" class="is-city" data-region="-82.96,27.45,-81.96,28.45" aria-pressed="false">Tampa</button>
+            <button type="button" class="is-city" data-region="-81.88,28.04,-80.88,29.04" aria-pressed="false">Orlando</button>
           </div>
           <p class="ian-chart-region" aria-live="polite"></p>
           <!-- Cold cloud area at the map's current minute; click a tile to highlight its line -->
           <div class="ian-temp-tiles" aria-label="Cold cloud area at the current time"></div>
           <p class="ian-chart-status" role="status">Loading cold cloud coverage…</p>
-          <svg class="ian-chart" viewBox="0 0 860 740" role="img"
+          <svg class="ian-chart" viewBox="0 0 860 740" preserveAspectRatio="xMinYMin meet" role="img"
             aria-label="Cold cloud area by hours before landfall"></svg>
           <ul class="ian-chart-legend" aria-label="Brightness temperature thresholds"></ul>
         </section>
@@ -182,54 +207,127 @@
     <section class="ian-reading" aria-label="How to read the visualization">
       <div id="ian-map-guide">
         <h2>Reading the Satellite Map</h2>
-        <p>Move the slider or press Play to follow Hurricane Ian minute by minute during the 24 hours before
-          landfall. The color scale shows infrared brightness temperature. Lower temperatures generally indicate
-          higher cloud tops.</p>
-        <p><strong>Map symbols:</strong> The dashed white line shows Ian’s track; the white crosshair marks the
-          estimated storm center; the red dot marks the Florida landfall location.</p>
-        <p><strong>Hurricane category:</strong> The category scale on the map and the colors of the hour buttons
-          show Ian's strength each hour, from the NHC best track (wind speeds between its 6-hour fixes are
-          estimated in a straight line).</p>
-        <p><strong>Imagery label:</strong> The percentage shows how much of the current view uses one-minute
-          imagery focused on the storm. The rest uses five-minute imagery from the broader continental U.S. scan
-          (CONUS).</p>
-        <p><strong>Playback speed:</strong> There are four playback speeds available, each corresponding to a
-          different rate of time progression. Playback pauses at the story steps; choose Play without stops to
-          skip them.</p>
+        <p class="reading-intro">Move the slider or press Play to follow Hurricane Ian minute by minute during the 24
+          hours before landfall. The color scale shows infrared brightness temperature. Lower temperatures generally
+          indicate higher cloud tops.</p>
+        <dl class="key-list">
+          <div>
+            <dt><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H38" class="g-track" /></svg></dt>
+            <dd><strong>Ian’s track:</strong> the dashed white line.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 40 16" aria-hidden="true"><circle cx="20" cy="8" r="5" class="g-cross" />
+                <path d="M11 8H15M25 8H29" class="g-cross" /></svg></dt>
+            <dd><strong>Storm center:</strong> the white crosshair marks the estimated center.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 40 16" aria-hidden="true"><circle cx="20" cy="8" r="4" class="g-landfall" /></svg></dt>
+            <dd><strong>Landfall:</strong> the red dot marks where Ian came ashore in Florida.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 40 16" aria-hidden="true"><rect x="6" y="2" width="28" height="12" class="g-box" /></svg></dt>
+            <dd><strong>Measured area:</strong> the dashed blue box is the region the chart is measuring.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 40 16" aria-hidden="true"><rect x="1" y="4" width="14" height="8" class="g-c3" />
+                <rect x="16" y="4" width="13" height="8" class="g-c4" /><rect x="30" y="4" width="9" height="8"
+                  class="g-c5" /></svg></dt>
+            <dd><strong>Hurricane category:</strong> the band on the time slider and the label under the map clock show
+              Ian’s strength each hour, from the NHC best track (wind speeds between its 6-hour fixes are estimated in a
+              straight line).</dd>
+          </div>
+          <div>
+            <dt><span class="g-text">24%</span></dt>
+            <dd><strong>Imagery label:</strong> how much of the current view uses one-minute imagery focused on the
+              storm. The rest uses five-minute imagery from the broader continental U.S. scan (CONUS).</dd>
+          </div>
+        </dl>
+        <p class="reading-note"><strong>Playback speed:</strong> four speeds are available, each a different rate of
+          time progression. Playback pauses at the story steps; choose Play without stops to skip them.</p>
       </div>
+
       <div>
         <h2>Understanding the Thresholds</h2>
-        <p>Choose <strong>Select area</strong> and drag a rectangle on the map to chart cold-cloud coverage inside
-          it, or pick a region above the chart. The coordinates above the chart show the area being measured.
-          Click the chart to jump to the corresponding satellite image.</p>
-        <p>Lower brightness temperatures generally indicate higher cloud tops and may suggest stronger
-          convection.</p>
-        <p><strong>−53°C (220 K):</strong> The coldest cloud tops.</p>
-        <p><strong>−43°C (230 K):</strong> A broader area of cold clouds.</p>
-        <p><strong>−33°C (240 K):</strong> The broadest cold-cloud coverage among the three thresholds.</p>
+        <p class="reading-intro">Choose <strong>Select area</strong> and drag a rectangle on the map to chart cold-cloud
+          coverage inside it, or pick a region above the chart. Click the chart to jump to the corresponding
+          satellite image. Lower brightness temperatures generally indicate higher cloud tops and may suggest
+          stronger convection.</p>
+        <!-- Nested bars: every -53°C cloud is also counted in the -43°C and -33°C lines -->
+        <ol class="threshold-nest">
+          <li style="--w: 50%; --c: #fe9029"><span class="nest-bar"></span><span><strong>−53°C (220 K):</strong> The
+              coldest cloud tops.</span></li>
+          <li style="--w: 76%; --c: #f1cb3a"><span class="nest-bar"></span><span><strong>−43°C (230 K):</strong> A
+              broader area of cold clouds.</span></li>
+          <li style="--w: 100%; --c: #c1f334"><span class="nest-bar"></span><span><strong>−33°C (240 K):</strong> The
+              broadest cold-cloud coverage among the three thresholds.</span></li>
+        </ol>
+        <p class="reading-note">Bar lengths are the three areas at the −53°C peak (5:01 a.m.). The thresholds are
+          nested: every −53°C cloud is also counted in the −43°C and −33°C lines.</p>
       </div>
     </section>
 
     <section class="findings" aria-labelledby="findings-title">
       <h2 id="findings-title">Key Findings</h2>
-      <p class="findings-note">Based on the default geographic region.</p>
-      <p>
-        <strong>01. Cloud coverage was not continuously increasing.</strong>
-        Cold-cloud coverage fluctuated throughout the 24 hours before landfall.
-      </p>
-      <p>
-        <strong>02. Different thresholds peaked at different times.</strong>
-        The −33°C coverage peaked around 21 hours before landfall, while the −53°C coverage peaked around
-        10 hours before landfall.
-      </p>
-      <p>
-        <strong>03. Location matters.</strong>
-        Select different geographic regions to explore how local cloud patterns differ from the overall trend.
-      </p>
+      <div class="finding-grid">
+        <article class="finding">
+          <svg class="finding-spark" data-spark="shield" viewBox="0 0 320 130" role="img"
+            aria-label="The −33°C area peaks at 6:32 p.m. and is lower when Ian reaches Category 5"></svg>
+          <p class="finding-when">Tue 6:32 PM · Category 3</p>
+          <h3>01. The biggest shield was not the strongest storm.</h3>
+          <p>The −33°C shield peaked at 1.21 million km² when Ian was a Category 3. By the Category 5 peak 13.5 hours
+            later, it was about 30% smaller.</p>
+        </article>
+        <article class="finding">
+          <svg class="finding-spark" data-spark="core" viewBox="0 0 320 130" role="img"
+            aria-label="The −53°C area peaks 10.5 hours after the −33°C area"></svg>
+          <p class="finding-when">Wed 2:50–5:01 AM · overnight</p>
+          <h3>02. The coldest clouds ran on a night shift.</h3>
+          <p>Near the eye, −53°C clouds grew by half after dark and peaked at 2:50 a.m.; across the whole view they
+            peaked at 5:01 a.m., 10.5 hours after the broad shield. This fits the day-night rhythm documented in
+            other mature hurricanes.</p>
+        </article>
+        <article class="finding">
+          <svg class="finding-spark" data-spark="cities" viewBox="0 0 320 130" role="img"
+            aria-label="Share of each city area covered by −53°C clouds: Fort Myers first, then Tampa, then Orlando"></svg>
+          <p class="finding-when">Fort Myers → Tampa → Orlando</p>
+          <h3>03. Location matters.</h3>
+          <p>Fort Myers was already more than half covered by −53°C clouds when our window opens at 3:05 p.m.
+            Tuesday. Tampa reached that point at 3:27 a.m., and Orlando only at 11:15 a.m., about four hours before
+            landfall.</p>
+        </article>
+      </div>
+      <p class="findings-note">Findings 01 and 02 use the full view (18–37°N, 90–70°W). Finding 03 uses equal 1° × 1° boxes
+        centered on each city.</p>
+    </section>
+
+    <section class="conclusion" aria-labelledby="conclusion-title">
+      <h2 id="conclusion-title">What Can We Learn from Hurricane Ian?</h2>
+      <p class="conclusion-lead">A hurricane's cloud structure tells more than a single story.</p>
+      <div class="conclusion-body">
+        <p>
+          Ian's cold clouds followed a day-night rhythm: the coldest tops burst near the eye overnight, while the
+          broad shield was largest in the late afternoon. Its winds followed a different clock, strengthening to
+          Category 5 while the clouds were already shrinking.
+        </p>
+        <p>
+          In the default geographic region, the −33°C and −53°C cloud coverage peaked approximately 10.5 hours
+          apart. By linking satellite imagery with quantitative data across time, temperature thresholds, and
+          geographic regions, our visualization reveals patterns that may be overlooked when examining satellite
+          images alone.
+        </p>
+      </div>
+      <p class="conclusion-close">Understanding a hurricane's evolution requires looking beyond a single image,
+        moment, or measurement.</p>
     </section>
 
     <section class="methods" aria-labelledby="methods-title">
       <h2 id="methods-title">Data Sources &amp; Methodology</h2>
+      <ol class="pipeline" aria-label="How the numbers were made">
+        <li><span class="pipe-num">1,441</span><span>one-minute GOES-16 infrared images</span></li>
+        <li><span class="pipe-num">1,824</span><span>0.5° × 0.5° tiles per image</span></li>
+        <li><span class="pipe-num">3</span><span>cloud-top temperature thresholds</span></li>
+        <li><span class="pipe-num">Any</span><span>region you choose, recomputed instantly</span></li>
+      </ol>
       <div class="methods-grid">
         <div>
           <h3>Data Source</h3>
@@ -238,7 +336,7 @@
             through the
             <a href="https://registry.opendata.aws/noaa-goes/" target="_blank" rel="noopener noreferrer">NOAA GOES
               Open Data Archive</a>.
-            Hurricane track information is based on the
+            Hurricane track and category information is based on the
             <a href="https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf" target="_blank" rel="noopener noreferrer">NHC
               Hurricane Ian Report</a>.
           </p>
@@ -256,28 +354,14 @@
           <h3>Limitations</h3>
           <p>
             Cold-cloud coverage provides an indirect indicator of cloud structure and convection. It does not
-            directly measure hurricane intensity, wind speed, or potential damage.
+            directly measure hurricane intensity, wind speed, or potential damage. We have one storm and one day,
+            so the day-night pattern is consistent with earlier studies but not proven by our data alone.
           </p>
         </div>
       </div>
-    </section>
-
-    <section class="conclusion" aria-labelledby="conclusion-title">
-      <h2 id="conclusion-title">What Can We Learn from Hurricane Ian?</h2>
-      <p><strong>A hurricane's cloud structure tells more than a single story.</strong></p>
-      <p>
-        In the default geographic region, the −33°C and −53°C cloud coverage peaked approximately 10.5 hours
-        apart. This reveals that broader cold-cloud coverage and the coldest cloud coverage did not evolve in
-        sync as Ian approached landfall.
-      </p>
-      <p>
-        By linking satellite imagery with quantitative data across time, temperature thresholds, and geographic
-        regions, our visualization reveals patterns that may be overlooked when examining satellite images alone.
-      </p>
-      <p>
-        <strong>Understanding a hurricane's evolution requires looking beyond a single image, moment, or
-          measurement.</strong>
-      </p>
+      <p class="references">Research context: Dunion, Thorncroft &amp; Velden (2014), “The Tropical Cyclone Diurnal
+        Cycle of Mature Hurricanes,” <cite>Monthly Weather Review</cite> 142; Kossin (2002), “Daily Hurricane
+        Variability Inferred from GOES Infrared Imagery,” <cite>Monthly Weather Review</cite> 130.</p>
     </section>
 
     <section id="ian-video" class="ian-video" aria-labelledby="ian-video-title">

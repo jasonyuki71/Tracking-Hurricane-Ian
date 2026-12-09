@@ -412,7 +412,8 @@
     const toX = (lon) => (lon - viewWest) / (B.lonMax - viewWest) * cssW;
     const toY = (lat) => (B.latMax - lat) / (B.latMax - viewSouth) * cssH;
     const x0 = toX(west), x1 = toX(east), y0 = toY(north), y1 = toY(south);
-    const k = Math.max(1, Math.min(16, 0.9 * Math.min(cssW / (x1 - x0), cssH / (y1 - y0))));
+    // Fit the box, but never zoom past 4×: small boxes (cities) keep the coast and storm around them in view
+    const k = Math.max(1, Math.min(4, 0.9 * Math.min(cssW / (x1 - x0), cssH / (y1 - y0))));
     const viewport = [[0, 0], [cssW, cssH]];
     const target = d3.zoomIdentity.translate(cssW / 2, cssH / 2)
       .scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
@@ -721,10 +722,11 @@
       }
       return tiles;
     }
-    updateChartRegion = (bounds) => {
+    // Cold cloud area per frame for a box (or the moving storm-core box)
+    function pointsFor(bounds) {
       const follow = bounds === STORM_CORE;
       const fixedTiles = follow ? null : tilesFor(bounds);
-      const points = frames.map((frame, index) => {
+      return frames.map((frame, index) => {
         // Storm core: the box moves with Ian, so its tiles change every frame
         const tiles = fixedTiles || tilesFor(coreBoundsAt(index));
         return {
@@ -738,6 +740,9 @@
           }),
         };
       });
+    }
+    updateChartRegion = (bounds) => {
+      const points = pointsFor(bounds);
       currentPoints = points;
       // Share the measured region's areas with other page parts (the temperature tiles).
       document.dispatchEvent(new CustomEvent('ian:chart-data', {
@@ -762,16 +767,113 @@
       ends.forEach(({ s, y: ly }) => s.endLabel.attr('transform', `translate(${right + 8},${ly})`));
 
       drawAnnotations(points);
-      if (follow) {
+      if (bounds === STORM_CORE) {
         $('.ian-chart-region').textContent = 'Measuring: a 5° × 5° box that follows Ian\'s center';
       } else {
         const [west, south, east, north] = bounds;
-        $('.ian-chart-region').textContent = 'Measuring: ' +
+        const city = [...root.querySelectorAll('.ian-region-presets .is-city')]
+          .find((b) => sameRegion(parseRegion(b.dataset.region), bounds));
+        $('.ian-chart-region').textContent = 'Measuring: ' + (city ? `${city.textContent} area, ` : '') +
           `${formatBound(south, 'N', 'S')}–${formatBound(north, 'N', 'S')}, ` +
           `${formatBound(west, 'E', 'W')}–${formatBound(east, 'E', 'W')}`;
       }
     };
     updateChartRegion(chartRegion);
+    drawFindingSparks();
+
+    // ---------- Small charts beside the Key Findings ----------
+    function drawFindingSparks() {
+      const W2 = 320, H2 = 130, m = { l: 8, r: 8, t: 26, b: 22 };
+      const sx = d3.scaleLinear().domain([24, 0]).range([m.l, W2 - m.r]);
+      const full = pointsFor(fullRegion);
+      const colorOf = (k) => series[k].stroke;
+      const k53 = 0, k33 = thresholds.length - 1;
+      const timeAxis = (g) => {
+        g.append('line').attr('class', 'spark-axis').attr('x1', m.l).attr('x2', W2 - m.r)
+          .attr('y1', H2 - m.b).attr('y2', H2 - m.b);
+        [[24, '24 h before', 'start'], [12, '12 h', 'middle'], [0, 'Landfall', 'end']].forEach(([h, label, anchor]) => {
+          g.append('text').attr('class', 'spark-tick').attr('x', sx(h)).attr('y', H2 - 6)
+            .attr('text-anchor', anchor).text(label);
+        });
+      };
+      const peakOf = (pts, k) => pts.reduce((best, p) => (p.areas[k] > best.areas[k] ? p : best), pts[0]);
+      const line = (pts, sy, valueOf) => d3.line().defined((p) => Number.isFinite(valueOf(p)))
+        .x((p) => sx(p.hours)).y((p) => sy(valueOf(p)))(pts);
+      const dot = (g, x, yv, color, label, anchor = 'start') => {
+        g.append('circle').attr('class', 'spark-dot').attr('cx', x).attr('cy', yv).attr('r', 4.5).attr('fill', color);
+        if (label) {
+          g.append('text').attr('class', 'spark-label').attr('x', x + (anchor === 'end' ? -8 : 8)).attr('y', yv - 8)
+            .attr('text-anchor', anchor).text(label);
+        }
+      };
+
+      // 01: the −33°C shield, with the Category 5 moment marked
+      d3.selectAll('.finding-spark[data-spark="shield"]').each(function () {
+        const g = d3.select(this);
+        const sy = d3.scaleLinear().domain([0, 1.25 * peakOf(full, k33).areas[k33]]).range([H2 - m.b, m.t]);
+        timeAxis(g);
+        const cat5 = 7.1;
+        g.append('line').attr('class', 'spark-marker').attr('x1', sx(cat5)).attr('x2', sx(cat5))
+          .attr('y1', m.t - 14).attr('y2', H2 - m.b);
+        g.append('text').attr('class', 'spark-label').attr('x', sx(cat5) + 5).attr('y', m.t - 4).text('Category 5');
+        g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k33))
+          .attr('d', line(full, sy, (p) => p.areas[k33]));
+        const pk = peakOf(full, k33);
+        dot(g, sx(pk.hours), sy(pk.areas[k33]), colorOf(k33), '1.21M km²');
+        const at5 = full[d3.leastIndex(full, (p) => Math.abs(p.hours - cat5))];
+        dot(g, sx(cat5), sy(at5.areas[k33]), colorOf(k33));
+      });
+
+      // 02: −53°C vs −33°C, peaks 10.5 h apart
+      d3.selectAll('.finding-spark[data-spark="core"]').each(function () {
+        const g = d3.select(this);
+        const sy = d3.scaleLinear().domain([0, 1.25 * peakOf(full, k33).areas[k33]]).range([H2 - m.b, m.t]);
+        timeAxis(g);
+        g.append('path').attr('class', 'spark-line is-faint').attr('stroke', colorOf(k33))
+          .attr('d', line(full, sy, (p) => p.areas[k33]));
+        g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k53))
+          .attr('d', line(full, sy, (p) => p.areas[k53]));
+        const p33 = peakOf(full, k33), p53 = peakOf(full, k53);
+        const yb = m.t - 10;
+        g.append('path').attr('class', 'spark-bracket')
+          .attr('d', `M${sx(p33.hours)},${yb + 5}V${yb}H${sx(p53.hours)}V${yb + 5}`);
+        g.append('text').attr('class', 'spark-label').attr('x', (sx(p33.hours) + sx(p53.hours)) / 2).attr('y', yb - 4)
+          .attr('text-anchor', 'middle').text(`${(p33.hours - p53.hours).toFixed(1)} h apart`);
+        dot(g, sx(p33.hours), sy(p33.areas[k33]), colorOf(k33));
+        dot(g, sx(p53.hours), sy(p53.areas[k53]), colorOf(k53), '−53°C peak', 'start');
+      });
+
+      // 03: share of each city area under −53°C cloud
+      d3.selectAll('.finding-spark[data-spark="cities"]').each(function () {
+        const g = d3.select(this);
+        const sy = d3.scaleLinear().domain([0, 1]).range([H2 - m.b, m.t]);
+        timeAxis(g);
+        g.append('line').attr('class', 'spark-half').attr('x1', m.l).attr('x2', W2 - m.r)
+          .attr('y1', sy(0.5)).attr('y2', sy(0.5));
+        g.append('text').attr('class', 'spark-tick').attr('x', m.l).attr('y', sy(0.5) - 4).text('half covered');
+        const R = 6371;
+        const boxArea = ([w, s0, e, n]) => R * R * (e - w) * Math.PI / 180
+          * (Math.sin(n * Math.PI / 180) - Math.sin(s0 * Math.PI / 180));
+        const cities = [...document.querySelectorAll('.ian-region-presets .is-city')].map((b) => ({
+          name: b.textContent.replace(/–.*/, ''), bounds: b.dataset.region.split(',').map(Number),
+        }));
+        cities.forEach((c, i) => {
+          const pts = pointsFor(c.bounds);
+          const A = boxArea(c.bounds);
+          const share = (p) => Math.min(1, p.areas[k53] / A);
+          const op = [1, 0.7, 0.45][i] ?? 0.45;
+          g.append('path').attr('class', 'spark-line').attr('stroke', colorOf(k53)).attr('stroke-opacity', op)
+            .attr('d', line(pts, sy, share));
+          const first = pts.find((p) => share(p) > 0.5);
+          if (first) {
+            g.append('circle').attr('class', 'spark-dot').attr('cx', sx(first.hours)).attr('cy', sy(0.5)).attr('r', 4)
+              .attr('fill', colorOf(k53)).attr('fill-opacity', op);
+            g.append('text').attr('class', 'spark-label').attr('x', sx(first.hours)).attr('y', sy(0.5) + 16 + (i % 2) * 12)
+              .attr('text-anchor', sx(first.hours) < 40 ? 'start' : 'middle').text(c.name);
+          }
+        });
+      });
+    }
 
     const cursor = svg.append('line').attr('class', 'ian-cursor').attr('y1', top).attr('y2', bottom);
     const time = svg.append('text').attr('class', 'ian-cursor-label').attr('y', 20);
@@ -842,12 +944,12 @@
   console.error(error);
 });
 
-// ---------- Extras: temperature tiles, hour strip, and hurricane category scale.
+// ---------- Extras: temperature tiles and the hurricane category band on the time slider.
 // Works alongside ian-animation.js through its page events:
 //   listens  'ian:frame'       {index, hoursBeforeLandfall}  current map frame
 //   listens  'ian:chart-data'  {points, colors, names, thresholds, focus}  measured region's areas
 //   listens  'ian:focus'       {focus}  which threshold the chart emphasizes ('all' or kelvin)
-//   sends    'ian:seek-hours'  {hours}  jump the map (hour strip)
+//   sends    'ian:seek-hours'  {hours}  jump the map (category band)
 //   sends    'ian:set-focus'   {focus}  emphasize one threshold (tiles)
 (() => {
   // NHC best track for Ian (AL092022), interpolated to each hour from T−24 h (index 0) to landfall (index 24).
@@ -858,7 +960,6 @@
     [150, 941, 4], [155, 940, 4], [155, 938, 4], [160, 937, 5], [160, 937, 5], [160, 937, 5], [155, 938, 4],
     [155, 938, 4], [155, 938, 4], [155, 938, 4], [150, 941, 4],
   ];
-  const CAT_COLORS = ['#f2c14e', '#f39c2e', '#ec7a2a', '#d9432b', '#a3122c'];
   const stormAt = (hours) => STORM[24 - Math.max(0, Math.min(24, Math.round(hours)))];
 
   let frameIndex = 0;
@@ -866,41 +967,37 @@
   let chart = null;            // last 'ian:chart-data' detail
   let focus = 'all';
 
-  // ---------- Hour strip ----------
-  const strip = document.querySelector('.ian-hour-strip');
-  const hourButtons = [];
-  if (strip) {
-    for (let h = 24; h >= 0; h--) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = h;
-      const [mph, , cat] = stormAt(h);
-      button.style.setProperty('--cat-color', CAT_COLORS[cat - 1]);
-      button.setAttribute('aria-label', h === 0
-        ? `Landfall, Category ${cat}, ${mph} mph`
-        : `${h} hours before landfall, Category ${cat}, ${mph} mph`);
-      button.addEventListener('click', () => {
-        document.dispatchEvent(new CustomEvent('ian:seek-hours', { detail: { hours: h } }));
-      });
-      strip.append(button);
-      hourButtons.push({ h, button });
+  // ---------- Category band on the time slider ----------
+  // One segment per run of hours with the same category, in the standard Saffir-Simpson colors; the
+  // segments carry text labels so they read as category, not temperature.
+  const band = document.querySelector('.ian-cat-band');
+  if (band) {
+    const runs = [];
+    for (let i = 0; i <= 24; i++) {
+      const cat = STORM[i][2];
+      const last = runs[runs.length - 1];
+      if (last && last.cat === cat) last.end = i; else runs.push({ cat, start: i, end: i });
     }
-  }
-
-  // ---------- Category scale (on the map) ----------
-  const scale = document.querySelector('.ian-category-scale');
-  const catChips = [];
-  if (scale) {
-    CAT_COLORS.forEach((color, i) => {
-      const chip = document.createElement('span');
-      chip.className = 'ian-cat-chip';
-      chip.textContent = i + 1;
-      chip.style.setProperty('--cat-color', color);
-      scale.append(chip);
-      catChips.push(chip);
+    runs.forEach(({ cat, start, end }) => {
+      // stormAt rounds to the nearest hour, so each hour owns ±30 minutes of the 24-hour track.
+      const from = Math.max(0, start - 0.5) / 24, to = Math.min(24, end + 0.5) / 24;
+      const seg = document.createElement('span');
+      seg.className = `ian-cat-seg cat-${cat}`;
+      seg.style.left = `${from * 100}%`;
+      seg.style.width = `${(to - from) * 100}%`;
+      seg.dataset.long = `Category ${cat}`;
+      seg.dataset.short = `Cat ${cat}`;
+      const winds = STORM.slice(start, end + 1).map(([mph]) => mph);
+      seg.title = `Category ${cat}, ${Math.min(...winds)}–${Math.max(...winds)} mph`;
+      band.append(seg);
+    });
+    band.addEventListener('click', (event) => {
+      const r = band.getBoundingClientRect();
+      const u = Math.max(0, Math.min(1, (event.clientX - r.left) / r.width));
+      document.dispatchEvent(new CustomEvent('ian:seek-hours', { detail: { hours: 24 * (1 - u) } }));
     });
   }
-  const catLabel = document.querySelector('.ian-category-wind');
+  const hudCat = document.querySelector('.ian-hud-cat');
 
   // ---------- Temperature tiles ----------
   const tileBox = document.querySelector('.ian-temp-tiles');
@@ -961,16 +1058,8 @@
         : `T−${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
       nowLabel.textContent = `Showing ${clock} · ${fmtDay.format(new Date(frameTime))}`;
     }
-    const current = Math.max(0, Math.min(24, Math.round(hoursNow)));
-    hourButtons.forEach(({ h, button }) => {
-      const on = h === current;
-      button.classList.toggle('is-current', on);
-      button.setAttribute('aria-pressed', String(on));
-    });
     const [mph, , cat] = stormAt(hoursNow);
-    catChips.forEach((chip, i) => chip.classList.toggle('is-current', i + 1 === cat));
-    if (scale) scale.setAttribute('aria-label', `Category ${cat}`);
-    if (catLabel) catLabel.textContent = `${mph} mph`;
+    if (hudCat) hudCat.textContent = `Category ${cat} · ${mph} mph`;
   }
 
   document.addEventListener('ian:frame', (event) => {
